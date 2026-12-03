@@ -1,0 +1,3669 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Kubernetes / GPU 运维学习笔记">
+      
+      
+        <meta name="author" content="apple">
+      
+      
+      
+        <link rel="prev" href="../09-k8s-troubleshooting/">
+      
+      
+        <link rel="next" href="../11-k8s-ops-skill-map/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>K8s 实战练习册:12 道运维题 - 我的学习笔记</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#k8s-12" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="我的学习笔记" class="md-header__button md-logo" aria-label="我的学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            我的学习笔记
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              K8s 实战练习册:12 道运维题
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="我的学习笔记" class="md-nav__button md-logo" aria-label="我的学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    我的学习笔记
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    我的学习笔记
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-kubectl-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    kubectl 命令速查与记忆法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-k8s-yaml-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s YAML 总纲:万能骨架与记忆口诀
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-k8s-yaml-pod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod YAML:最小调度单位
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-k8s-yaml-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment YAML:日常 90% 都写它
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-k8s-yaml-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Service YAML:给 Pod 一个固定门牌号
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-k8s-yaml-configmap-secret/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConfigMap 与 Secret:配置和密钥怎么给 Pod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-k8s-yaml-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PV / PVC:数据怎么存下来
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-k8s-yaml-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingress YAML:按域名和路径分流
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-k8s-yaml-scheduling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度:让 Pod 落在想落的节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-k8s-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 排错命令流:六步定位法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 实战练习册:12 道运维题
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 实战练习册:12 道运维题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        使用说明
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="使用说明">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        环境准备(做之前先执行)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做完之后恢复环境
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做题规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进度打卡
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#01-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 01 ⭐ 裸 Pod 的一生
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 01 ⭐ 裸 Pod 的一生">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#02-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 02 ⭐ Deployment 副本与自愈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 02 ⭐ Deployment 副本与自愈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 03 ⭐ 标签与选择器
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 03 ⭐ 标签与选择器">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#04-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 04 ⭐⭐ 资源不足 → Pending 排障
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 04 ⭐⭐ 资源不足 → Pending 排障">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 05 ⭐⭐ 滚动更新与回滚
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 05 ⭐⭐ 滚动更新与回滚">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#06-readiness-vs-liveness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 06 ⭐⭐ 探针:readiness vs liveness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 06 ⭐⭐ 探针:readiness vs liveness">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#07-service-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 07 ⭐⭐ Service 与 Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 07 ⭐⭐ Service 与 Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#08-configmap-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 08 ⭐ ConfigMap 与 Secret
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 08 ⭐ ConfigMap 与 Secret">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#09-sidecar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 09 ⭐⭐ Sidecar 与共享卷
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 09 ⭐⭐ Sidecar 与共享卷">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_39" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 10 ⭐⭐ 节点选择与 Pending
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 10 ⭐⭐ 节点选择与 Pending">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-bug" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 11 ⭐⭐ 综合排障:三处 bug
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 11 ⭐⭐ 综合排障:三处 bug">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_47" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_48" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_49" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-resourcequota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 12 ⭐⭐ 命名空间与 ResourceQuota
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 12 ⭐⭐ 命名空间与 ResourceQuota">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_50" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录:实验速查
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="附录:实验速查">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        常用观察命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_56" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一键重置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gpu-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做完后恢复 gpu-demo
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_57" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关联笔记
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-k8s-ops-skill-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 运维技术地图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-pod-state-waterfall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod 状态单向瀑布:分层排障法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-gpu-ops-hands-on-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU 运维上手实验手册(零基础图解版)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-skill-%E4%BB%8E%E4%BD%BF%E7%94%A8%E5%88%B0%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skill 从使用到原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-%E7%B1%BB%E7%9A%84%E7%BB%84%E6%88%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python 类的组成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        使用说明
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="使用说明">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        环境准备(做之前先执行)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做完之后恢复环境
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做题规则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进度打卡
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#01-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 01 ⭐ 裸 Pod 的一生
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 01 ⭐ 裸 Pod 的一生">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#02-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 02 ⭐ Deployment 副本与自愈
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 02 ⭐ Deployment 副本与自愈">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 03 ⭐ 标签与选择器
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 03 ⭐ 标签与选择器">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#04-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 04 ⭐⭐ 资源不足 → Pending 排障
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 04 ⭐⭐ 资源不足 → Pending 排障">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 05 ⭐⭐ 滚动更新与回滚
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 05 ⭐⭐ 滚动更新与回滚">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#06-readiness-vs-liveness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 06 ⭐⭐ 探针:readiness vs liveness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 06 ⭐⭐ 探针:readiness vs liveness">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#07-service-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 07 ⭐⭐ Service 与 Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 07 ⭐⭐ Service 与 Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#08-configmap-secret" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 08 ⭐ ConfigMap 与 Secret
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 08 ⭐ ConfigMap 与 Secret">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#09-sidecar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 09 ⭐⭐ Sidecar 与共享卷
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 09 ⭐⭐ Sidecar 与共享卷">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_39" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 10 ⭐⭐ 节点选择与 Pending
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 10 ⭐⭐ 节点选择与 Pending">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-bug" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 11 ⭐⭐ 综合排障:三处 bug
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 11 ⭐⭐ 综合排障:三处 bug">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_47" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_48" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_49" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-resourcequota" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题 12 ⭐⭐ 命名空间与 ResourceQuota
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="题 12 ⭐⭐ 命名空间与 ResourceQuota">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_50" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        题目
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收标准
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 提示
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录:实验速查
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="附录:实验速查">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        常用观察命令
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_56" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一键重置
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gpu-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        做完后恢复 gpu-demo
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_57" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关联笔记
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="k8s-12">K8s 实战练习册:12 道运维题<a class="headerlink" href="#k8s-12" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>LeetCode 没有 K8s 题库(它是算法题库)。这里按 LeetCode 的格式——<strong>题目 → 提示 → 折叠答案 → 验收</strong>——做了一套可以直接在 <code>gpu-vm</code> 上跑的动手题。</p>
+<p>学习原则:<strong>先自己做,卡住看提示,做完再对答案。</strong> 看懂 ≠ 会做,敲过才算。</p>
+</blockquote>
+<h2 id="_1">使用说明<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="_2">环境准备(做之前先执行)<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>你的集群只有 2 核,5 个 gpu-demo 副本已经占了 97% 的 CPU。做实验前先腾出资源:</p>
+<div class="highlight"><pre><span></span><code>ssh<span class="w"> </span>gpu-vm
+
+<span class="c1"># 1. 建一个专用命名空间,所有实验都在里面做</span>
+kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>lab
+
+<span class="c1"># 2. gpu-demo 从 5 副本降到 1 副本(腾出约 800m CPU)</span>
+kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>gpu-demo<span class="w"> </span>-n<span class="w"> </span>default<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span>
+
+<span class="c1"># 3. 确认环境</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>default
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w">      </span><span class="c1"># 应该是空的</span>
+</code></pre></div>
+<blockquote>
+<p>所有题目都用 <code>gpu-demo:cpu</code> 镜像 + <code>imagePullPolicy: Never</code>。这个镜像已经在 kind 节点里了,不用联网拉取。它自带 <code>sh</code> 和 <code>python</code>,可以做连通性测试。</p>
+<p><strong>如果实验 Pod 大面积 Pending</strong>:先看节点剩余资源,再把 gpu-demo 降副本:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>demo-control-plane<span class="w"> </span><span class="p">|</span><span class="w"> </span>sed<span class="w"> </span>-n<span class="w"> </span><span class="s1">'/Allocated resources/,/Events/p'</span>
+kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>gpu-demo<span class="w"> </span>-n<span class="w"> </span>default<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span>
+</code></pre></div>
+</blockquote>
+<h3 id="_3">做完之后恢复环境<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>lab
+kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>gpu-demo<span class="w"> </span>-n<span class="w"> </span>default<span class="w"> </span>--replicas<span class="o">=</span><span class="m">5</span>
+</code></pre></div>
+<h3 id="_4">做题规则<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⭐</td>
+<td>入门,5 分钟内</td>
+</tr>
+<tr>
+<td>⭐⭐</td>
+<td>进阶,需要观察/排错,10 分钟</td>
+</tr>
+<tr>
+<td>💡</td>
+<td>提示(先别展开答案)</td>
+</tr>
+<tr>
+<td>✅</td>
+<td>验收标准,全部打勾才算过</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">进度打卡<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 题 01 裸 Pod 的一生</li>
+<li>[ ] 题 02 Deployment 副本与自愈</li>
+<li>[ ] 题 03 标签与选择器</li>
+<li>[ ] 题 04 资源不足 → Pending 排障</li>
+<li>[ ] 题 05 滚动更新与回滚</li>
+<li>[ ] 题 06 探针:readiness vs liveness</li>
+<li>[ ] 题 07 Service 与 Endpoints</li>
+<li>[ ] 题 08 ConfigMap 与 Secret</li>
+<li>[ ] 题 09 Sidecar 与共享卷</li>
+<li>[ ] 题 10 节点选择与 Pending</li>
+<li>[ ] 题 11 综合排障:三处 bug</li>
+<li>[ ] 题 12 命名空间与 ResourceQuota</li>
+</ul>
+<hr />
+<h2 id="01-pod">题 01 ⭐ 裸 Pod 的一生<a class="headerlink" href="#01-pod" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:Pod 是调度单位;裸 Pod 没有控制器,不会自愈</p>
+<h3 id="_6">题目<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>在 <code>lab</code> 命名空间创建一个名为 <code>hello-pod</code> 的 Pod:</p>
+<ul>
+<li>镜像 <code>gpu-demo:cpu</code></li>
+<li><code>imagePullPolicy: Never</code></li>
+<li>容器端口 8000</li>
+<li>不创建 Deployment,直接创建 Pod</li>
+</ul>
+<p>等它 Running 后,记录它的 IP 和所在节点。然后删除它,观察 10 秒。</p>
+<h3 id="_7">✅ 验收标准<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>kubectl -n lab get pod hello-pod</code> 显示 <code>Running</code></li>
+<li>[ ] <code>kubectl -n lab get pod hello-pod -o wide</code> 能看到 IP 和 NODE</li>
+<li>[ ] 删除后 10 秒,<code>hello-pod</code> <strong>没有</strong>自动回来</li>
+</ul>
+<h3 id="_8">💡 提示<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p><code>kubectl run</code> 加 <code>--restart=Never</code> 就是裸 Pod,不会创建 Deployment。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 方式一:命令行</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>run<span class="w"> </span>hello-pod<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--image<span class="o">=</span>gpu-demo:cpu<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--image-pull-policy<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--port<span class="o">=</span><span class="m">8000</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--restart<span class="o">=</span>Never
+
+<span class="c1"># 方式二:YAML</span>
+cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | kubectl apply -f -</span>
+<span class="s">apiVersion: v1</span>
+<span class="s">kind: Pod</span>
+<span class="s">metadata:</span>
+<span class="s">  name: hello-pod</span>
+<span class="s">  namespace: lab</span>
+<span class="s">spec:</span>
+<span class="s">  containers:</span>
+<span class="s">  - name: app</span>
+<span class="s">    image: gpu-demo:cpu</span>
+<span class="s">    imagePullPolicy: Never</span>
+<span class="s">    ports:</span>
+<span class="s">    - containerPort: 8000</span>
+<span class="s">EOF</span>
+
+<span class="c1"># 观察</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>hello-pod<span class="w"> </span>-o<span class="w"> </span>wide
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>hello-pod<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+
+<span class="c1"># 删除(观察它不会回来)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>hello-pod
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods
+</code></pre></div>
+
+输出里 `NODE` 列是 `demo-control-plane`,说明 Pod 被调度到了唯一的那台节点。
+
+</details>
+
+<h3 id="_9">思考<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<ol>
+<li>为什么删除后没有自动重建?</li>
+<li>如果把同样的配置换成 Deployment,删除 Pod 后会发生什么?(题 02 会验证)</li>
+</ol>
+<hr />
+<h2 id="02-deployment">题 02 ⭐ Deployment 副本与自愈<a class="headerlink" href="#02-deployment" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:<code>replicas</code> 是期望值;ReplicaSet 持续调谐</p>
+<h3 id="_10">题目<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<p>创建一个名为 <code>web</code> 的 Deployment:</p>
+<ul>
+<li>2 个副本</li>
+<li>镜像 <code>gpu-demo:cpu</code>,<code>imagePullPolicy: Never</code></li>
+<li>容器端口 8000</li>
+<li>requests: cpu 50m / 内存 64Mi</li>
+</ul>
+<p>然后:</p>
+<ol>
+<li>把副本数扩到 3</li>
+<li>手动删除其中一个 Pod</li>
+<li>观察控制器几秒内补建新 Pod</li>
+</ol>
+<h3 id="_11">✅ 验收标准<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 初始 2 个 Pod 都是 <code>1/1 Running</code></li>
+<li>[ ] <code>scale --replicas=3</code> 后变成 3 个</li>
+<li>[ ] 删除 1 个后,几十秒内又回到 3 个,且新 Pod 名字不同</li>
+</ul>
+<h3 id="_12">💡 提示<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h3>
+<p><code>kubectl scale deployment web --replicas=3</code>;删除用 <code>kubectl delete pod &lt;名字&gt;</code>;用 <code>-w</code> 持续观察。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+<span class="w">          </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">200m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">512Mi</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>web.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>webcat
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">3</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web<span class="w"> </span>-w<span class="w">    </span><span class="c1"># Ctrl-C 退出</span>
+
+<span class="c1"># 另开一个终端,删掉一个</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>&lt;上面看到的某个名字&gt;
+
+<span class="c1"># 回到第一个终端,能看到新 Pod 被创建</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="_13">思考<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h3>
+<p>删除 Pod 后,新 Pod 的名字和 IP 都变了——这对"直接用 IP 访问"意味着什么?(题 07 的 Service 解决这个问题)</p>
+<hr />
+<h2 id="03">题 03 ⭐ 标签与选择器<a class="headerlink" href="#03" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:标签是对象的"便利贴";<code>-l</code> 和 selector 靠标签筛对象</p>
+<h3 id="_14">题目<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h3>
+<ol>
+<li>查看 <code>web</code> Deployment 的 3 个 Pod 各自带了什么标签</li>
+<li>给其中<strong>一个</strong> Pod 加上 <code>env=dev</code> 标签</li>
+<li>用 <code>-l env=dev</code> 只列出这个 Pod</li>
+<li>删除这个标签,再列出一次</li>
+</ol>
+<h3 id="_15">✅ 验收标准<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>kubectl -n lab get pods --show-labels</code> 能看到 <code>app=web</code></li>
+<li>[ ] 加了 <code>env=dev</code> 后,<code>-l env=dev</code> 只返回 1 个 Pod</li>
+<li>[ ] 删除标签后,<code>-l env=dev</code> 返回空</li>
+</ul>
+<h3 id="_16">💡 提示<a class="headerlink" href="#_16" title="Permanent link">&para;</a></h3>
+<p><code>kubectl label pod &lt;名字&gt; env=dev</code>;删除标签是 <code>kubectl label pod &lt;名字&gt; env-</code>(结尾减号)。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 看标签</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
+
+<span class="c1"># 2. 给一个 Pod 打标签</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>label<span class="w"> </span>pod<span class="w"> </span>&lt;pod名字&gt;<span class="w"> </span><span class="nv">env</span><span class="o">=</span>dev
+
+<span class="c1"># 3. 按标签筛</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">env</span><span class="o">=</span>dev
+
+<span class="c1"># 4. 删除标签</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>label<span class="w"> </span>pod<span class="w"> </span>&lt;pod名字&gt;<span class="w"> </span>env-
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">env</span><span class="o">=</span>dev
+</code></pre></div>
+
+</details>
+
+<h3 id="_17">思考<a class="headerlink" href="#_17" title="Permanent link">&para;</a></h3>
+<p>给单个 Pod 手动打的标签,在 Pod 被删除重建后会保留吗?为什么?(提示:标签是写在 Pod 模板里的,不是手动加的)</p>
+<hr />
+<h2 id="04-pending">题 04 ⭐⭐ 资源不足 → Pending 排障<a class="headerlink" href="#04-pending" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:requests 决定能不能被调度;Pending 先看 Events</p>
+<h3 id="_18">题目<a class="headerlink" href="#_18" title="Permanent link">&para;</a></h3>
+<p>创建一个名为 <code>hog</code> 的 Deployment:</p>
+<ul>
+<li>1 个副本</li>
+<li>镜像 <code>gpu-demo:cpu</code></li>
+<li><strong>requests.cpu 故意写成 3</strong>(节点只有 2 核)</li>
+</ul>
+<p>观察 Pod 状态,找出原因,然后把 requests 改成 100m,让它跑起来。</p>
+<h3 id="_19">✅ 验收标准<a class="headerlink" href="#_19" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 修复前 Pod 是 <code>Pending</code></li>
+<li>[ ] <code>kubectl describe pod</code> 的 Events 里出现 <code>Insufficient cpu</code></li>
+<li>[ ] 修复后 Pod 变成 <code>1/1 Running</code></li>
+</ul>
+<h3 id="_20">💡 提示<a class="headerlink" href="#_20" title="Permanent link">&para;</a></h3>
+<p><code>kubectl -n lab describe pod &lt;名字&gt;</code> 直接看最后几行 Events;改资源可以用 <code>kubectl set resources</code>。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hog</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hog</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hog</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"3"</span><span class="w">          </span><span class="c1"># 节点只有 2 核 → 调度失败</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128Mi</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>hog.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>hog
+<span class="c1"># STATUS: Pending</span>
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>hog<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-15
+<span class="c1"># Events: FailedScheduling ... Insufficient cpu</span>
+
+<span class="c1"># 修复:把 requests 降到 100m</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">set</span><span class="w"> </span>resources<span class="w"> </span>deployment/hog<span class="w"> </span>--requests<span class="o">=</span><span class="nv">cpu</span><span class="o">=</span>100m,memory<span class="o">=</span>128Mi
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>hog<span class="w"> </span>-w
+</code></pre></div>
+
+</details>
+
+<h3 id="_21">思考<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h3>
+<ol>
+<li>limits 是 2 核,requests 是 3 核,为什么调度器只看 requests?</li>
+<li>如果把 requests 改成 1 核,这台 2 核机器最多能跑几个这样的 Pod?(要减去系统 Pod 占用的约 950m)</li>
+</ol>
+<hr />
+<h2 id="05">题 05 ⭐⭐ 滚动更新与回滚<a class="headerlink" href="#05" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:滚动更新是"先建新的、再杀旧的";镜像错误时旧版本仍在服务</p>
+<h3 id="_22">题目<a class="headerlink" href="#_22" title="Permanent link">&para;</a></h3>
+<p>基于题 02 的 <code>web</code> Deployment(确保 3 个副本都在 Running):</p>
+<ol>
+<li>把镜像改成不存在的 <code>gpu-demo:not-exist</code></li>
+<li>观察滚动更新卡住、新 Pod 起不来、旧 Pod 还在</li>
+<li>用 <code>rollout undo</code> 回滚到上一版</li>
+<li>确认 3 个 Pod 全部恢复 Running</li>
+</ol>
+<h3 id="_23">✅ 验收标准<a class="headerlink" href="#_23" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 更新后 <code>kubectl rollout status</code> 卡住/超时</li>
+<li>[ ] 新 Pod 是 <code>ErrImageNeverPull</code></li>
+<li>[ ] 旧 Pod 仍然 <code>1/1 Running</code>(服务没中断)</li>
+<li>[ ] 回滚后 3 个 Pod 全部 Running</li>
+</ul>
+<h3 id="_24">💡 提示<a class="headerlink" href="#_24" title="Permanent link">&para;</a></h3>
+<p><code>kubectl set image</code> 改镜像;<code>kubectl rollout history</code> 看历史;<code>kubectl rollout undo</code> 回滚。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 改成一个不存在的镜像</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">set</span><span class="w"> </span>image<span class="w"> </span>deployment/web<span class="w"> </span><span class="nv">app</span><span class="o">=</span>gpu-demo:not-exist
+
+<span class="c1"># 2. 观察(会卡住,30 秒后超时)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/web<span class="w"> </span>--timeout<span class="o">=</span>30s
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;新起的Pod&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-15
+
+<span class="c1"># 你会看到新 Pod: ErrImageNeverPull</span>
+<span class="c1"># 旧 Pod 仍然 Running —— 这就是滚动更新的保护</span>
+
+<span class="c1"># 3. 查看历史并回滚</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/web
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web
+
+<span class="c1"># 4. 确认恢复</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/web<span class="w"> </span>--timeout<span class="o">=</span>120s
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web
+</code></pre></div>
+
+</details>
+
+<h3 id="_25">思考<a class="headerlink" href="#_25" title="Permanent link">&para;</a></h3>
+<ol>
+<li>如果 <code>maxUnavailable</code> 是 100%,更新失败时会发生什么?(提示:旧 Pod 会被先杀掉)</li>
+<li>生产环境为什么常用"先发 1 个 canary,观察没问题再全量"?</li>
+</ol>
+<hr />
+<h2 id="06-readiness-vs-liveness">题 06 ⭐⭐ 探针:readiness vs liveness<a class="headerlink" href="#06-readiness-vs-liveness" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:readiness 决定"接不接流量",liveness 决定"要不要重启"</p>
+<h3 id="_26">题目<a class="headerlink" href="#_26" title="Permanent link">&para;</a></h3>
+<p>创建两个 Deployment 做对比:</p>
+<table>
+<thead>
+<tr>
+<th>Deployment</th>
+<th>readinessProbe</th>
+<th>livenessProbe</th>
+<th>预期现象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>probe-readiness</code></td>
+<td>路径 <code>/wrong</code></td>
+<td>路径 <code>/healthz</code> 正确</td>
+<td><code>0/1 Running</code>,RESTARTS 不增长</td>
+</tr>
+<tr>
+<td><code>probe-liveness</code></td>
+<td>路径 <code>/healthz</code> 正确</td>
+<td>路径 <code>/wrong</code></td>
+<td><code>1/1 Running</code>,但 RESTARTS 不断增长,最终 CrashLoopBackOff</td>
+</tr>
+</tbody>
+</table>
+<p>观察 1~2 分钟,然后修正探针路径,让两者都恢复。</p>
+<h3 id="_27">✅ 验收标准<a class="headerlink" href="#_27" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>probe-readiness</code> 的 Pod 是 <code>0/1 Running</code>,但 RESTARTS 为 0</li>
+<li>[ ] <code>probe-liveness</code> 的 Pod RESTARTS 明显增长</li>
+<li>[ ] <code>kubectl describe</code> 里能看到 <code>Readiness probe failed</code> / <code>Liveness probe failed</code></li>
+<li>[ ] 修正后两个 Pod 都 <code>1/1 Running</code>,RESTARTS 不再增长</li>
+</ul>
+<h3 id="_28">💡 提示<a class="headerlink" href="#_28" title="Permanent link">&para;</a></h3>
+<ul>
+<li>探针路径必须是应用真实存在的 <code>/healthz</code></li>
+<li>改 Deployment 的探针会触发滚动更新,Pod 会换新的,这是正常的</li>
+<li>liveness 的 <code>initialDelaySeconds</code> 别太小,否则应用还没启动就被杀</li>
+</ul>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># probe-readiness.yaml</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-readiness</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-readiness</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-readiness</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+<span class="w">        </span><span class="nt">readinessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/wrong</span><span class="w">          </span><span class="c1"># 故意写错</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">        </span><span class="nt">livenessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/healthz</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">15</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># probe-liveness.yaml</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-liveness</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-liveness</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">probe-liveness</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+<span class="w">        </span><span class="nt">readinessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/healthz</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">        </span><span class="nt">livenessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/wrong</span><span class="w">          </span><span class="c1"># 故意写错</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">          </span><span class="nt">failureThreshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>probe-readiness.yaml
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>probe-liveness.yaml
+
+<span class="c1"># 观察两分钟</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>probe-readiness
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>probe-liveness<span class="w"> </span>-w<span class="w">   </span><span class="c1"># Ctrl-C</span>
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>probe-readiness<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span>Events
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>probe-liveness<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A5<span class="w"> </span>Events
+
+<span class="c1"># 修正:把 /wrong 改回 /healthz,然后重新 apply</span>
+<span class="c1"># readiness 那条改 readinessProbe.path, liveness 那条改 livenessProbe.path</span>
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>probe-readiness.yaml
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>probe-liveness.yaml
+</code></pre></div>
+
+</details>
+
+<h3 id="_29">思考<a class="headerlink" href="#_29" title="Permanent link">&para;</a></h3>
+<ol>
+<li>为什么"readiness 失败"不重启容器,而"liveness 失败"会?</li>
+<li>如果应用启动很慢(比如加载模型要 2 分钟),应该加什么探针?参数怎么设?</li>
+</ol>
+<hr />
+<h2 id="07-service-endpoints">题 07 ⭐⭐ Service 与 Endpoints<a class="headerlink" href="#07-service-endpoints" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:Service 用 selector 找 Pod;Endpoints 是实际转发目标;Service 提供稳定入口</p>
+<h3 id="_30">题目<a class="headerlink" href="#_30" title="Permanent link">&para;</a></h3>
+<p>给题 02 的 <code>web</code> Deployment 创建一个 Service:</p>
+<ul>
+<li>名字 <code>web</code></li>
+<li>类型 <code>ClusterIP</code></li>
+<li>端口 80 → 容器 8000</li>
+</ul>
+<p>然后:</p>
+<ol>
+<li>查看 Endpoints,确认 3 个 Pod IP 都在里面</li>
+<li>把副本数改成 1,再看 Endpoints 是否只剩 1 个</li>
+<li>从集群内部访问 <code>http://web/healthz</code>,确认能通</li>
+</ol>
+<h3 id="_31">✅ 验收标准<a class="headerlink" href="#_31" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>kubectl -n lab get endpoints web</code> 有 3 个地址</li>
+<li>[ ] 缩容后 Endpoints 变成 1 个</li>
+<li>[ ] 在 Pod 里用 python 访问 Service 能返回 200</li>
+</ul>
+<h3 id="_32">💡 提示<a class="headerlink" href="#_32" title="Permanent link">&para;</a></h3>
+<p><code>kubectl expose deployment</code> 可以快速建 Service;集群内测试可以用 <code>kubectl exec</code> 进 Pod 跑 python。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 创建 Service</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>expose<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="o">=</span>web<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--port<span class="o">=</span><span class="m">80</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target-port<span class="o">=</span><span class="m">8000</span>
+
+<span class="c1"># 或者用 YAML:</span>
+cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | kubectl apply -f -</span>
+<span class="s">apiVersion: v1</span>
+<span class="s">kind: Service</span>
+<span class="s">metadata:</span>
+<span class="s">  name: web</span>
+<span class="s">  namespace: lab</span>
+<span class="s">spec:</span>
+<span class="s">  selector:</span>
+<span class="s">    app: web</span>
+<span class="s">  ports:</span>
+<span class="s">  - port: 80</span>
+<span class="s">    targetPort: 8000</span>
+<span class="s">EOF</span>
+
+<span class="c1"># 2. 看 Endpoints</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>endpoints<span class="w"> </span>web
+
+<span class="c1"># 3. 缩容,再看</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>endpoints<span class="w"> </span>web
+
+<span class="c1"># 4. 集群内访问(在 web Pod 里访问 Service 域名)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/web<span class="w"> </span>--<span class="w"> </span>python<span class="w"> </span>-c<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"import urllib.request; print(urllib.request.urlopen('http://web/healthz').read().decode())"</span>
+</code></pre></div>
+
+</details>
+
+<h3 id="_33">思考<a class="headerlink" href="#_33" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Pod 的 IP 每次重建都会变,为什么 Service 的 ClusterIP 不变?</li>
+<li>如果 Service 的 selector 写错了(比如 <code>app: webb</code>),Endpoints 会是什么样?怎么排查?</li>
+</ol>
+<hr />
+<h2 id="08-configmap-secret">题 08 ⭐ ConfigMap 与 Secret<a class="headerlink" href="#08-configmap-secret" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:配置与镜像解耦;Secret 只是 base64,不是加密</p>
+<h3 id="_34">题目<a class="headerlink" href="#_34" title="Permanent link">&para;</a></h3>
+<ol>
+<li>创建 ConfigMap <code>app-config</code>,包含 <code>APP_MODE=dev</code>、<code>LOG_LEVEL=info</code></li>
+<li>创建 Secret <code>app-secret</code>,包含 <code>API_KEY=s3cr3t</code></li>
+<li>创建 Deployment <code>config-demo</code>,把这三个值注入成环境变量</li>
+<li>同时把 ConfigMap 挂载到 <code>/etc/app</code>,确认每个 key 变成一个文件</li>
+<li>进容器验证环境变量和文件都在</li>
+</ol>
+<h3 id="_35">✅ 验收标准<a class="headerlink" href="#_35" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>kubectl -n lab exec deploy/config-demo -- env</code> 能看到三个变量</li>
+<li>[ ] <code>/etc/app/APP_MODE</code> 文件内容为 <code>dev</code></li>
+<li>[ ] <code>/etc/app/LOG_LEVEL</code> 文件内容为 <code>info</code></li>
+</ul>
+<h3 id="_36">💡 提示<a class="headerlink" href="#_36" title="Permanent link">&para;</a></h3>
+<p><code>kubectl create configmap --from-literal</code>;<code>kubectl create secret generic --from-literal</code>;注入用 <code>configMapKeyRef</code> / <code>secretKeyRef</code>。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>app-config<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">APP_MODE</span><span class="o">=</span>dev<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">LOG_LEVEL</span><span class="o">=</span>info
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>app-secret<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--from-literal<span class="o">=</span><span class="nv">API_KEY</span><span class="o">=</span>s3cr3t
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config-demo</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config-demo</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config-demo</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+<span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">APP_MODE</span>
+<span class="w">          </span><span class="nt">valueFrom</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">configMapKeyRef</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-config</span>
+<span class="w">              </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">APP_MODE</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LOG_LEVEL</span>
+<span class="w">          </span><span class="nt">valueFrom</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">configMapKeyRef</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-config</span>
+<span class="w">              </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LOG_LEVEL</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">API_KEY</span>
+<span class="w">          </span><span class="nt">valueFrom</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">secretKeyRef</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-secret</span>
+<span class="w">              </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">API_KEY</span>
+<span class="w">        </span><span class="nt">volumeMounts</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config</span>
+<span class="w">          </span><span class="nt">mountPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/etc/app</span>
+<span class="w">      </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">config</span>
+<span class="w">        </span><span class="nt">configMap</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app-config</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>config-demo.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/config-demo<span class="w"> </span>--<span class="w"> </span>env<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s1">'APP_MODE|LOG_LEVEL|API_KEY'</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/config-demo<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/app/APP_MODE
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/config-demo<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/etc/app/LOG_LEVEL
+</code></pre></div>
+
+</details>
+
+<h3 id="_37">思考<a class="headerlink" href="#_37" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>kubectl get secret app-secret -o jsonpath='{.data.API_KEY}' | base64 -d</code> 能看到什么?这说明 Secret 的"安全"靠什么?</li>
+<li>改了 ConfigMap 之后,已经运行的 Pod 里的环境变量会自动更新吗?挂载的文件呢?</li>
+</ol>
+<hr />
+<h2 id="09-sidecar">题 09 ⭐⭐ Sidecar 与共享卷<a class="headerlink" href="#09-sidecar" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:一个 Pod 里的多个容器共享网络和存储;emptyDir 跟着 Pod 生命周期</p>
+<h3 id="_38">题目<a class="headerlink" href="#_38" title="Permanent link">&para;</a></h3>
+<p>创建一个 Pod <code>sidecar-demo</code>,里面有两个容器:</p>
+<ul>
+<li><strong>writer</strong>:每 2 秒把当前时间追加到 <code>/shared/out.txt</code></li>
+<li><strong>reader</strong>:持续 <code>tail -f /shared/out.txt</code></li>
+</ul>
+<p>两个容器挂同一个 <code>emptyDir</code> 卷到 <code>/shared</code>。</p>
+<p>验证:reader 的日志里能看到 writer 写的时间;exec 进任意容器都能看到同一个文件。</p>
+<h3 id="_39">✅ 验收标准<a class="headerlink" href="#_39" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] Pod 是 <code>2/2 Running</code>(两个容器都就绪)</li>
+<li>[ ] <code>kubectl logs sidecar-demo -c reader</code> 持续输出时间</li>
+<li>[ ] <code>kubectl exec</code> 进 writer 和 reader 都能 <code>cat /shared/out.txt</code></li>
+</ul>
+<h3 id="_40">💡 提示<a class="headerlink" href="#_40" title="Permanent link">&para;</a></h3>
+<p><code>emptyDir: {}</code> 是最简单的共享卷;两个容器用 <code>command</code> 覆盖启动命令。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sidecar-demo</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">writer</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"sh"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-c"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"while</span><span class="nv"> </span><span class="s">true;</span><span class="nv"> </span><span class="s">do</span><span class="nv"> </span><span class="s">date</span><span class="nv"> </span><span class="s">&gt;&gt;</span><span class="nv"> </span><span class="s">/shared/out.txt;</span><span class="nv"> </span><span class="s">sleep</span><span class="nv"> </span><span class="s">2;</span><span class="nv"> </span><span class="s">done"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20m</span>
+<span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32Mi</span>
+<span class="w">    </span><span class="nt">volumeMounts</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shared</span>
+<span class="w">      </span><span class="nt">mountPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/shared</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reader</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"sh"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-c"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"tail</span><span class="nv"> </span><span class="s">-f</span><span class="nv"> </span><span class="s">/shared/out.txt"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20m</span>
+<span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32Mi</span>
+<span class="w">    </span><span class="nt">volumeMounts</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shared</span>
+<span class="w">      </span><span class="nt">mountPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/shared</span>
+<span class="w">  </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">shared</span>
+<span class="w">    </span><span class="nt">emptyDir</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>sidecar-demo.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pod<span class="w"> </span>sidecar-demo<span class="w">          </span><span class="c1"># 2/2 Running</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>logs<span class="w"> </span>sidecar-demo<span class="w"> </span>-c<span class="w"> </span>reader<span class="w"> </span>--tail<span class="o">=</span><span class="m">5</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sidecar-demo<span class="w"> </span>-c<span class="w"> </span>writer<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/shared/out.txt
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>sidecar-demo<span class="w"> </span>-c<span class="w"> </span>reader<span class="w"> </span>--<span class="w"> </span>cat<span class="w"> </span>/shared/out.txt
+
+<span class="c1"># 清理(可选)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>sidecar-demo
+</code></pre></div>
+
+</details>
+
+<h3 id="_41">思考<a class="headerlink" href="#_41" title="Permanent link">&para;</a></h3>
+<ol>
+<li>两个容器在同一个 Pod 里,它们的网络是共享的还是隔离的?(提示:它们能不能用 <code>localhost</code> 互相访问?)</li>
+<li>Pod 被删除后,emptyDir 里的数据还在吗?如果要持久化应该用什么?</li>
+</ol>
+<hr />
+<h2 id="10-pending">题 10 ⭐⭐ 节点选择与 Pending<a class="headerlink" href="#10-pending" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:nodeSelector 是硬性调度约束;不匹配就 Pending</p>
+<h3 id="_42">题目<a class="headerlink" href="#_42" title="Permanent link">&para;</a></h3>
+<ol>
+<li>给节点 <code>demo-control-plane</code> 打标签 <code>disk=ssd</code></li>
+<li>创建 Pod <code>ssd-pod</code>,带 <code>nodeSelector: disk: ssd</code>,确认它 Running</li>
+<li>创建 Pod <code>hdd-pod</code>,带 <code>nodeSelector: disk: hdd</code>,观察它 Pending</li>
+<li>用 <code>describe</code> 找出 Pending 的原因</li>
+</ol>
+<h3 id="_43">✅ 验收标准<a class="headerlink" href="#_43" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>kubectl get nodes --show-labels</code> 能看到 <code>disk=ssd</code></li>
+<li>[ ] <code>ssd-pod</code> 是 <code>Running</code></li>
+<li>[ ] <code>hdd-pod</code> 是 <code>Pending</code></li>
+<li>[ ] Events 里出现 <code>didn't match Pod's node affinity/selector</code></li>
+</ul>
+<h3 id="_44">💡 提示<a class="headerlink" href="#_44" title="Permanent link">&para;</a></h3>
+<p><code>kubectl label node &lt;节点名&gt; disk=ssd</code>;删除标签用 <code>kubectl label node &lt;节点名&gt; disk-</code>。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 给唯一节点打标签</span>
+kubectl<span class="w"> </span>label<span class="w"> </span>node<span class="w"> </span>demo-control-plane<span class="w"> </span><span class="nv">disk</span><span class="o">=</span>ssd
+kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>--show-labels
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># ssd-pod.yaml</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssd-pod</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">nodeSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">disk</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ssd</span>
+<span class="w">  </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+<span class="nn">---</span>
+<span class="c1"># hdd-pod.yaml</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hdd-pod</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">nodeSelector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">disk</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hdd</span>
+<span class="w">  </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50m</span>
+<span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>ssd-pod.yaml
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>hdd-pod.yaml
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>hdd-pod<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-15
+
+<span class="c1"># 清理</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>ssd-pod<span class="w"> </span>hdd-pod
+kubectl<span class="w"> </span>label<span class="w"> </span>node<span class="w"> </span>demo-control-plane<span class="w"> </span>disk-
+</code></pre></div>
+
+</details>
+
+<h3 id="_45">思考<a class="headerlink" href="#_45" title="Permanent link">&para;</a></h3>
+<ol>
+<li>单节点集群里,nodeSelector 看起来"没什么用",多节点时它解决什么问题?</li>
+<li>如果要求"必须去 SSD 节点,但尽量去另一台",应该用 nodeSelector 还是 nodeAffinity?</li>
+</ol>
+<hr />
+<h2 id="11-bug">题 11 ⭐⭐ 综合排障:三处 bug<a class="headerlink" href="#11-bug" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:排障顺序——先让 Pod 能调度,再让镜像能拉起,最后让探针通过</p>
+<h3 id="_46">题目<a class="headerlink" href="#_46" title="Permanent link">&para;</a></h3>
+<p>下面这个 Deployment <strong>有三处错误</strong>,请全部找出来并修好,让 Pod 最终 <code>1/1 Running</code>。</p>
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cp</span><span class="w">              </span><span class="c1"># ← ？</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"4"</span><span class="w">                    </span><span class="c1"># ← ？</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128Mi</span>
+<span class="w">        </span><span class="nt">readinessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/health</span><span class="w">              </span><span class="c1"># ← ？</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</code></pre></div>
+<p>要求:<strong>每修一个,就观察一次状态变化</strong>,体会"症状随修复而转移"。</p>
+<h3 id="_47">✅ 验收标准<a class="headerlink" href="#_47" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] 第一次修复后,状态从 <code>Pending</code> 变成能调度(但可能出现新错误)</li>
+<li>[ ] 第二次修复后,镜像能拉起</li>
+<li>[ ] 第三次修复后,Pod 变成 <code>1/1 Running</code></li>
+<li>[ ] 能说出每个 bug 对应哪个状态</li>
+</ul>
+<h3 id="_48">💡 提示<a class="headerlink" href="#_48" title="Permanent link">&para;</a></h3>
+<p>三处分别对应:调度、拉镜像、探针。应用的存活检查路径是 <code>/healthz</code>。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+三处修改:
+
+| # | 错误 | 改成 | 对应现象 |
+|---|---|---|---|
+| 1 | `cpu: "4"` | `cpu: 100m` | Pending / Insufficient cpu |
+| 2 | `image: gpu-demo:cp` | `image: gpu-demo:cpu` | ErrImageNeverPull |
+| 3 | `path: /health` | `path: /healthz` | 0/1 Running(Readiness probe failed) |
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broken-app</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span><span class="w">             </span><span class="c1"># 修复 2</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span><span class="w">                   </span><span class="c1"># 修复 1</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">128Mi</span>
+<span class="w">        </span><span class="nt">readinessProbe</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">httpGet</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/healthz</span><span class="w">              </span><span class="c1"># 修复 3</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8000</span>
+<span class="w">          </span><span class="nt">initialDelaySeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+<span class="w">          </span><span class="nt">periodSeconds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="c1"># 建议按这个顺序修,每步都观察</span>
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>broken-app.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>broken-app
+
+<span class="c1"># 修 1:改 CPU 后重新 apply</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>broken-app<span class="w"> </span>-w
+
+<span class="c1"># 修 2:改镜像后重新 apply</span>
+<span class="c1"># 修 3:改探针路径后重新 apply</span>
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>broken-app
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>broken-app<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+</code></pre></div>
+
+</details>
+
+<h3 id="_49">思考<a class="headerlink" href="#_49" title="Permanent link">&para;</a></h3>
+<p>如果先修探针、后修资源,你会看到什么?为什么排障要"从调度往应用层"一层层往下走?</p>
+<hr />
+<h2 id="12-resourcequota">题 12 ⭐⭐ 命名空间与 ResourceQuota<a class="headerlink" href="#12-resourcequota" title="Permanent link">&para;</a></h2>
+<p><strong>考点</strong>:Namespace 做隔离;ResourceQuota 是命名空间级硬上限</p>
+<h3 id="_50">题目<a class="headerlink" href="#_50" title="Permanent link">&para;</a></h3>
+<ol>
+<li>新建命名空间 <code>quota-lab</code></li>
+<li>创建 ResourceQuota:<code>pods=2</code>、<code>requests.cpu=500m</code>、<code>requests.memory=512Mi</code></li>
+<li>在该命名空间创建 3 副本的 Deployment(每个 Pod requests 100m/64Mi)</li>
+<li>观察只能起来 2 个,第 3 个被拒绝</li>
+<li>用 <code>describe quota</code> 和 Events 确认原因</li>
+</ol>
+<h3 id="_51">✅ 验收标准<a class="headerlink" href="#_51" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[ ] <code>quota-lab</code> 里只有 2 个 Pod</li>
+<li>[ ] <code>kubectl get deploy</code> 显示 <code>2/3</code></li>
+<li>[ ] <code>describe quota</code> 显示 <code>pods: 2/2</code></li>
+<li>[ ] Events 里有 <code>exceeded quota</code> / <code>FailedCreate</code></li>
+</ul>
+<h3 id="_52">💡 提示<a class="headerlink" href="#_52" title="Permanent link">&para;</a></h3>
+<p>Deployment 的 ReplicaSet 会不断尝试创建第 3 个,但 API Server 会因配额拒绝;<code>kubectl get events</code> 能看到。</p>
+<details>
+<summary>💡 参考答案(点击展开)</summary>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>quota-lab
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>quota-lab<span class="w"> </span>create<span class="w"> </span>quota<span class="w"> </span>team-quota<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hard<span class="o">=</span><span class="nv">pods</span><span class="o">=</span><span class="m">2</span>,requests.cpu<span class="o">=</span>500m,requests.memory<span class="o">=</span>512Mi
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quota-demo</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quota-lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quota-demo</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quota-demo</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">100m</span>
+<span class="w">            </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64Mi</span>
+</code></pre></div>
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>quota-demo.yaml
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>quota-lab<span class="w"> </span>get<span class="w"> </span>pods
+kubectl<span class="w"> </span>-n<span class="w"> </span>quota-lab<span class="w"> </span>get<span class="w"> </span>deployment
+kubectl<span class="w"> </span>-n<span class="w"> </span>quota-lab<span class="w"> </span>describe<span class="w"> </span>quota<span class="w"> </span>team-quota
+kubectl<span class="w"> </span>-n<span class="w"> </span>quota-lab<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
+</code></pre></div>
+
+你会看到 Deployment 是 `2/3`,第 3 个 Pod 创建时被拒绝,原因类似:
+
+<div class="highlight"><pre><span></span><code>exceeded quota: team-quota, requested: pods=1, used: pods=2, limited: pods=2
+</code></pre></div>
+
+清理:
+
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>quota-lab
+</code></pre></div>
+
+</details>
+
+<h3 id="_53">思考<a class="headerlink" href="#_53" title="Permanent link">&para;</a></h3>
+<ol>
+<li>如果某个 Pod 没写 <code>requests.cpu</code>,在这个 quota 下会发生什么?</li>
+<li>ResourceQuota 和 HPA 的 <code>maxReplicas</code> 冲突时,谁说了算?</li>
+</ol>
+<hr />
+<h2 id="_54">附录:实验速查<a class="headerlink" href="#_54" title="Permanent link">&para;</a></h2>
+<h3 id="_55">常用观察命令<a class="headerlink" href="#_55" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--show-labels
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-w
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>&lt;名字&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>logs<span class="w"> </span>&lt;名字&gt;<span class="w"> </span>--tail<span class="o">=</span><span class="m">50</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>logs<span class="w"> </span>&lt;名字&gt;<span class="w"> </span>--previous
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>events<span class="w"> </span>--sort-by<span class="o">=</span>.lastTimestamp<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-20
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>deploy,rs,svc,ep
+</code></pre></div>
+<h3 id="_56">一键重置<a class="headerlink" href="#_56" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>delete<span class="w"> </span>namespace<span class="w"> </span>lab<span class="w"> </span>--ignore-not-found
+kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>lab
+</code></pre></div>
+<h3 id="gpu-demo">做完后恢复 gpu-demo<a class="headerlink" href="#gpu-demo" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>gpu-demo<span class="w"> </span>-n<span class="w"> </span>default<span class="w"> </span>--replicas<span class="o">=</span><span class="m">5</span>
+</code></pre></div>
+<hr />
+<h2 id="_57">关联笔记<a class="headerlink" href="#_57" title="Permanent link">&para;</a></h2>
+<ul>
+<li>语法和对象模板:<a href="../01-k8s-yaml-hub/">01-k8s-yaml-hub</a></li>
+<li>Pod / Deployment / Service 基础:<a href="../02-k8s-yaml-pod/">02-k8s-yaml-pod</a>、<a href="../03-k8s-yaml-deployment/">03-k8s-yaml-deployment</a>、<a href="../04-k8s-yaml-service/">04-k8s-yaml-service</a></li>
+<li>排障六步法:<a href="../09-k8s-troubleshooting/">09-k8s-troubleshooting</a></li>
+<li>运维要学什么:<a href="../11-k8s-ops-skill-map/">11-k8s-ops-skill-map</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.top", "navigation.sections", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

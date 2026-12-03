@@ -1,0 +1,3587 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Kubernetes / GPU 运维学习笔记">
+      
+      
+        <meta name="author" content="apple">
+      
+      
+      
+        <link rel="prev" href="../12-pod-state-waterfall/">
+      
+      
+        <link rel="next" href="../agent-skill-%E4%BB%8E%E4%BD%BF%E7%94%A8%E5%88%B0%E5%8E%9F%E7%90%86/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>GPU 运维上手实验手册(零基础图解版) - 我的学习笔记</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#gpu" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="我的学习笔记" class="md-header__button md-logo" aria-label="我的学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            我的学习笔记
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              GPU 运维上手实验手册(零基础图解版)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到深色"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="切换到浅色"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="我的学习笔记" class="md-nav__button md-logo" aria-label="我的学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    我的学习笔记
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    我的学习笔记
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Resources
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-kubectl-commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    kubectl 命令速查与记忆法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-k8s-yaml-hub/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s YAML 总纲:万能骨架与记忆口诀
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-k8s-yaml-pod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod YAML:最小调度单位
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-k8s-yaml-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment YAML:日常 90% 都写它
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-k8s-yaml-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Service YAML:给 Pod 一个固定门牌号
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-k8s-yaml-configmap-secret/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConfigMap 与 Secret:配置和密钥怎么给 Pod
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-k8s-yaml-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PV / PVC:数据怎么存下来
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-k8s-yaml-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingress YAML:按域名和路径分流
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-k8s-yaml-scheduling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    调度:让 Pod 落在想落的节点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-k8s-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 排错命令流:六步定位法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-k8s-practice-labs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 实战练习册:12 道运维题
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-k8s-ops-skill-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K8s 运维技术地图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-pod-state-waterfall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pod 状态单向瀑布:分层排障法
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU 运维上手实验手册(零基础图解版)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU 运维上手实验手册(零基础图解版)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        先看一张总图:你在操作什么?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        术语小抄(做实验前先扫一眼)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#00-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 00 ⭐ 环境自查(2 分钟)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#01-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 01 ⭐ 多节点集群:让 Pod 学会"分楼层住"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 01 ⭐ 多节点集群:让 Pod 学会&#34;分楼层住&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 02 ⭐ 节点维护:给机器"打补丁"时业务不能断
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 02 ⭐ 节点维护:给机器&#34;打补丁&#34;时业务不能断">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#03-hpa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 03 ⭐ HPA:忙了自动加人,闲了自动减人
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 03 ⭐ HPA:忙了自动加人,闲了自动减人">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#04-fake-gpu-operator-gpu-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 04 🔥🔥 fake-gpu-operator:没有 GPU,也能练 GPU 运维
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 04 🔥🔥 fake-gpu-operator:没有 GPU,也能练 GPU 运维">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 05 ⭐ 多租户:两个团队如何「有隔离地」共用一个集群
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 05 ⭐ 多租户:两个团队如何「有隔离地」共用一个集群">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#06-ingress-networkpolicy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 06 ⭐ Ingress + NetworkPolicy:让外面进得来,让不该进的进不来
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 06 ⭐ Ingress + NetworkPolicy:让外面进得来,让不该进的进不来">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ingress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(Ingress)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#networkpolicy-cni" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进阶(NetworkPolicy,需换 CNI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#07-statefulset-pvc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 07 ⭐ StatefulSet + PVC:数据要"人走房还在"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 07 ⭐ StatefulSet + PVC:数据要&#34;人走房还在&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_39" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#08-etcd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 08 ⭐ etcd 备份:集群的"总账本"要会备份
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 08 ⭐ etcd 备份:集群的&#34;总账本&#34;要会备份">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(kind 单控制面)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#09" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 09 🔥 故障演练日:把知识变成"肌肉记忆"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 09 🔥 故障演练日:把知识变成&#34;肌肉记忆&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 排障心法(先复习)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_47" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 七个故障(每个都记:现象→状态→事件→根因→修法)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_48" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_49" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 注意
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 10 ⭐ 金丝雀 / 蓝绿发布:新版本先让一小部分人试
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 10 ⭐ 金丝雀 / 蓝绿发布:新版本先让一小部分人试">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_50" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(金丝雀)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-aks-gpu-azure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 11 ⏳ AKS GPU 节点池(需要 Azure 账号)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 11 ⏳ AKS GPU 节点池(需要 Azure 账号)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_56" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        计划
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_57" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 周节奏(按你的时间可拉长)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_58" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验记录模板(复制到新笔记)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_59" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        面试作品集建议
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-skill-%E4%BB%8E%E4%BD%BF%E7%94%A8%E5%88%B0%E5%8E%9F%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skill 从使用到原理
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-%E7%B1%BB%E7%9A%84%E7%BB%84%E6%88%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python 类的组成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        先看一张总图:你在操作什么?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        术语小抄(做实验前先扫一眼)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#00-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 00 ⭐ 环境自查(2 分钟)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#01-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 01 ⭐ 多节点集群:让 Pod 学会"分楼层住"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 01 ⭐ 多节点集群:让 Pod 学会&#34;分楼层住&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 02 ⭐ 节点维护:给机器"打补丁"时业务不能断
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 02 ⭐ 节点维护:给机器&#34;打补丁&#34;时业务不能断">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#03-hpa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 03 ⭐ HPA:忙了自动加人,闲了自动减人
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 03 ⭐ HPA:忙了自动加人,闲了自动减人">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_19" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#04-fake-gpu-operator-gpu-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 04 🔥🔥 fake-gpu-operator:没有 GPU,也能练 GPU 运维
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 04 🔥🔥 fake-gpu-operator:没有 GPU,也能练 GPU 运维">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 常见坑
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 05 ⭐ 多租户:两个团队如何「有隔离地」共用一个集群
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 05 ⭐ 多租户:两个团队如何「有隔离地」共用一个集群">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_29" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#06-ingress-networkpolicy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 06 ⭐ Ingress + NetworkPolicy:让外面进得来,让不该进的进不来
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 06 ⭐ Ingress + NetworkPolicy:让外面进得来,让不该进的进不来">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ingress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(Ingress)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#networkpolicy-cni" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        进阶(NetworkPolicy,需换 CNI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#07-statefulset-pvc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 07 ⭐ StatefulSet + PVC:数据要"人走房还在"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 07 ⭐ StatefulSet + PVC:数据要&#34;人走房还在&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_37" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_38" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_39" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_40" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#08-etcd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 08 ⭐ etcd 备份:集群的"总账本"要会备份
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 08 ⭐ etcd 备份:集群的&#34;总账本&#34;要会备份">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(kind 单控制面)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#09" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 09 🔥 故障演练日:把知识变成"肌肉记忆"
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 09 🔥 故障演练日:把知识变成&#34;肌肉记忆&#34;">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 排障心法(先复习)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_47" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 七个故障(每个都记:现象→状态→事件→根因→修法)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_48" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_49" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ 注意
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 10 ⭐ 金丝雀 / 蓝绿发布:新版本先让一小部分人试
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 10 ⭐ 金丝雀 / 蓝绿发布:新版本先让一小部分人试">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_50" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧠 先懂几个词
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🧪 动手(金丝雀)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💭 想一想
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-aks-gpu-azure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验 11 ⏳ AKS GPU 节点池(需要 Azure 账号)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="实验 11 ⏳ AKS GPU 节点池(需要 Azure 账号)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🎯 为什么学
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_56" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        计划
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_57" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ✅ 验收
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 周节奏(按你的时间可拉长)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_58" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        实验记录模板(复制到新笔记)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_59" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        面试作品集建议
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="gpu">GPU 运维上手实验手册(零基础图解版)<a class="headerlink" href="#gpu" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>这本手册假设你<strong>只学过 kubectl 基础</strong>,不认识 PDB、HPA、Device Plugin 这些词。</p>
+<p>所以每个实验都按同一套路来:
+<strong>① 为什么学 → ② 先懂几个词(大白话+比喻) → ③ 动手(每步解释在干嘛) → ④ 你会看到什么 → ⑤ 验收 → ⑥ 想一想 → ⑦ 常见坑</strong></p>
+</blockquote>
+<h2 id="_1">先看一张总图:你在操作什么?<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>把整个集群想成一家<strong>酒店</strong>:</p>
+<div class="highlight"><pre><span></span><code>                    ┌─────────────────────────────┐
+                    │  控制面(经理办公室)          │
+                    │  ┌─────────┐ ┌───────────┐  │
+                    │  │调度器    │ │控制器      │  │
+                    │  │(派单员)  │ │(巡检经理)  │  │
+                    │  └─────────┘ └───────────┘  │
+                    │  ┌─────────┐                │
+                    │  │etcd     │  总账本         │
+                    │  └─────────┘                │
+                    └──────────┬──────────────────┘
+                               │ 下指令
+          ┌────────────────────┼────────────────────┐
+          ▼                    ▼                    ▼
+   ┌─────────────┐      ┌─────────────┐      ┌─────────────┐
+   │ 节点 Node 1  │      │ 节点 Node 2  │      │ 节点 Node 3  │
+   │ kubelet      │      │ kubelet      │      │ kubelet      │
+   │ (包工头)     │      │ (包工头)     │      │ (包工头)     │
+   │ ┌───┐ ┌───┐ │      │ ┌───┐        │      │ ┌───┐        │
+   │ │Pod│ │Pod│ │      │ │Pod│        │      │ │Pod│        │
+   │ └───┘ └───┘ │      │ └───┘        │      │ └───┘        │
+   └─────────────┘      └─────────────┘      └─────────────┘
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>名词</th>
+<th>大白话</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>集群</strong></td>
+<td>一堆机器组在一起干活</td>
+<td>整栋酒店</td>
+</tr>
+<tr>
+<td><strong>节点 Node</strong></td>
+<td>一台服务器(虚拟机)</td>
+<td>一层楼/一个后厨</td>
+</tr>
+<tr>
+<td><strong>控制面</strong></td>
+<td>发号施令的那几台机器</td>
+<td>经理办公室</td>
+</tr>
+<tr>
+<td><strong>Pod</strong></td>
+<td>k8s 最小的"房间",里面装容器</td>
+<td>一个房间/一个工作小组</td>
+</tr>
+<tr>
+<td><strong>容器</strong></td>
+<td>真正跑程序的地方</td>
+<td>房间里干活的人</td>
+</tr>
+<tr>
+<td><strong>kubelet</strong></td>
+<td>每个节点上的"包工头",负责把 Pod 拉起来</td>
+<td>楼层主管</td>
+</tr>
+<tr>
+<td><strong>etcd</strong></td>
+<td>存着整个集群"应该长什么样"的账本</td>
+<td>总账本</td>
+</tr>
+<tr>
+<td><strong>调度器 scheduler</strong></td>
+<td>决定 Pod 去哪个节点的"派单员"</td>
+<td>派单员</td>
+</tr>
+<tr>
+<td><strong>控制器 controller</strong></td>
+<td>不停巡场、发现缺啥补啥的"巡检经理"</td>
+<td>巡检经理</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">术语小抄(做实验前先扫一眼)<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>一句话解释</th>
+<th>生活比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>requests / limits</td>
+<td>容器"至少预留" / "最多能用"的资源</td>
+<td>订座 / 包间上限</td>
+</tr>
+<tr>
+<td>探针 probe</td>
+<td>定期给容器做体检</td>
+<td>量血压</td>
+</tr>
+<tr>
+<td>PDB</td>
+<td>自愿中断时"至少保留几个可用副本"的规定</td>
+<td>"任何时候至少留 2 个店员在岗"</td>
+</tr>
+<tr>
+<td>cordon</td>
+<td>把节点标记成"不接新单"</td>
+<td>门口挂"暂停营业"牌</td>
+</tr>
+<tr>
+<td>drain</td>
+<td>把节点上的 Pod 请走</td>
+<td>清场</td>
+</tr>
+<tr>
+<td>uncordon</td>
+<td>恢复接单</td>
+<td>重新开张</td>
+</tr>
+<tr>
+<td>HPA</td>
+<td>按负载自动增减副本</td>
+<td>忙了自动加店员</td>
+</tr>
+<tr>
+<td>metrics-server</td>
+<td>提供 CPU/内存用量数据</td>
+<td>体温计/仪表盘</td>
+</tr>
+<tr>
+<td>Device Plugin</td>
+<td>向 k8s 报告"我这台机器有几块 GPU"的插件</td>
+<td>插座上的"可用工位"牌子</td>
+</tr>
+<tr>
+<td>扩展资源 nvidia.com/gpu</td>
+<td>GPU 这种"只能整块分配"的特殊资源</td>
+<td>只有整间的包房,不能拆开卖</td>
+</tr>
+<tr>
+<td>DCGM</td>
+<td>NVIDIA 的 GPU 体检仪(利用率/显存/温度)</td>
+<td>体检报告</td>
+</tr>
+<tr>
+<td>ResourceQuota</td>
+<td>一个命名空间的总预算</td>
+<td>整层楼的装修预算</td>
+</tr>
+<tr>
+<td>LimitRange</td>
+<td>单个容器的默认值/上下限</td>
+<td>单间装修标准</td>
+</tr>
+<tr>
+<td>RBAC</td>
+<td>谁能干什么的权限表</td>
+<td>门禁卡</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>给一组 Pod 一个固定入口</td>
+<td>部门总机</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>按域名/路径把外部流量分给不同 Service</td>
+<td>大楼前台</td>
+</tr>
+<tr>
+<td>NetworkPolicy</td>
+<td>谁能访问谁的防火墙规则</td>
+<td>保安名单</td>
+</tr>
+<tr>
+<td>PVC</td>
+<td>申请一块持久存储</td>
+<td>长期租的仓库</td>
+</tr>
+<tr>
+<td>emptyDir</td>
+<td>Pod 期间的临时存储,Pod 没了就没了</td>
+<td>临时储物柜</td>
+</tr>
+<tr>
+<td>StatefulSet</td>
+<td>有编号、有固定存储的 Pod 管理方式</td>
+<td>编号工位,人走位子还在</td>
+</tr>
+<tr>
+<td>etcd 备份</td>
+<td>给集群总账本拍快照</td>
+<td>复印账本</td>
+</tr>
+<tr>
+<td>金丝雀发布</td>
+<td>先放少量流量给新版本试水</td>
+<td>先让一桌客人试新菜</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="00-2">实验 00 ⭐ 环境自查(2 分钟)<a class="headerlink" href="#00-2" title="Permanent link">&para;</a></h2>
+<p><strong>目的</strong>:确认你的"酒店"正常营业,并熟悉三个最常用的查看命令。</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w">                                  </span><span class="c1"># 看有几台机器、是否 Ready</span>
+kubectl<span class="w"> </span>get<span class="w"> </span>namespaces<span class="w">                             </span><span class="c1"># 看有哪些"楼层"</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w">                   </span><span class="c1"># 看 lab 里的房间、在哪个节点、IP</span>
+</code></pre></div>
+<p><strong>你会看到什么</strong>:</p>
+<ul>
+<li><code>STATUS=Ready</code> 表示这台机器健康、可以接活</li>
+<li><code>-o wide</code> 会多出 <code>IP</code> 和 <code>NODE</code> 两列——<strong>Pod 落在哪台机器上,一眼就看到</strong></li>
+</ul>
+<p><strong>想一想</strong>:为什么 <code>kubectl get pods</code> 不加 <code>-n</code> 时看不到 <code>lab</code> 里的 Pod?</p>
+<hr />
+<h2 id="01-pod">实验 01 ⭐ 多节点集群:让 Pod 学会"分楼层住"<a class="headerlink" href="#01-pod" title="Permanent link">&para;</a></h2>
+<h3 id="_3">🎯 为什么学<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<p>你现在是单节点 kind 集群,<strong>所有 Pod 只能挤在一台机器上</strong>。真实的 GPU 集群有很多节点,运维的核心工作之一就是:<strong>让合适的 Pod 落到合适的节点上</strong>。单节点练不了这个。</p>
+<h3 id="_4">🧠 先懂几个词<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>节点(Node)</strong> = 一台服务器,像一个"后厨"。</li>
+<li><strong>调度(scheduling)</strong> = 决定哪个 Pod 去哪个节点,像<strong>派单员</strong>看哪个后厨有空位。</li>
+<li><strong>kind 多节点</strong> = 在一台 VM 里用 Docker 容器模拟出"3 台机器",不用真的买服务器。</li>
+</ul>
+<h3 id="_5">🧪 动手<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p><strong>第 1 步:备份现有 YAML</strong>(重建集群会清空实验 Pod)</p>
+<div class="highlight"><pre><span></span><code>ls<span class="w"> </span>~/manifests<span class="w">          </span><span class="c1"># 确认你的 YAML 都在</span>
+</code></pre></div>
+<p><strong>第 2 步:写 3 节点配置</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># ~/kind-3nodes.yaml</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Cluster</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kind.x-k8s.io/v1alpha4</span>
+<span class="nt">nodes</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">control-plane</span><span class="w">      </span><span class="c1"># 控制面(经理办公室)</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worker</span><span class="w">             </span><span class="c1"># 干活的节点</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worker</span><span class="w">             </span><span class="c1"># 干活的节点</span>
+</code></pre></div>
+<p><strong>第 3 步:重建集群</strong></p>
+<div class="highlight"><pre><span></span><code>kind<span class="w"> </span>delete<span class="w"> </span>cluster<span class="w"> </span>--name<span class="w"> </span>demo
+kind<span class="w"> </span>create<span class="w"> </span>cluster<span class="w"> </span>--name<span class="w"> </span>demo<span class="w"> </span>--config<span class="w"> </span>~/kind-3nodes.yaml
+kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+</code></pre></div>
+<p><strong>你会看到什么</strong>:三行 <code>Ready</code>,节点名类似 <code>demo-control-plane</code>、<code>demo-worker</code>、<code>demo-worker2</code>。</p>
+<p><strong>第 4 步:观察调度</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 把你之前的 web 部署起来(如果 YAML 还在 ~/manifests)</span>
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>~/manifests/web.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web<span class="w"> </span>-o<span class="w"> </span>wide
+</code></pre></div>
+<p><strong>你会看到什么</strong>:3 个副本的 <code>NODE</code> 列<strong>分散在不同节点</strong>上。</p>
+<h3 id="_6">✅ 验收<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>kubectl get nodes</code> 3 个 Ready</li>
+<li>能指着输出说出每个 Pod 落在哪台节点</li>
+<li>能解释:单节点为什么做不了"分散/维护"实验</li>
+</ul>
+<h3 id="_7">💭 想一想<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
+<p>如果 3 个副本全挤在同一个节点上,那台机器挂了会怎样?</p>
+<h3 id="_8">⚠️ 常见坑<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<ul>
+<li>kind 重建后 <strong>kubectl 的 context 可能指向旧集群</strong>,先 <code>kubectl config current-context</code> 确认是 <code>kind-demo</code></li>
+<li>重建后原来的 Pod 全没了,需要重新 <code>kubectl apply</code></li>
+</ul>
+<hr />
+<h2 id="02">实验 02 ⭐ 节点维护:给机器"打补丁"时业务不能断<a class="headerlink" href="#02" title="Permanent link">&para;</a></h2>
+<h3 id="_9">🎯 为什么学<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<p>GPU 服务器要换驱动、修硬件、升级内核,必须先把上面的 Pod 迁走。<strong>这就是 GPU 运维最常见的日常操作之一。</strong></p>
+<h3 id="_10">🧠 先懂几个词<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>cordon(封锁)</strong>:给节点挂"暂停接单"牌——<strong>已经在跑的 Pod 不动,新 Pod 不再往上放</strong>。</li>
+<li><strong>drain(清场)</strong>:把节点上的 Pod 请走(驱逐),让节点变空,好做维护。</li>
+<li><strong>uncordon(解封)</strong>:维护完,重新接单。</li>
+<li><strong>PDB(中断预算)</strong>:一条"任何时候至少保留几个可用副本"的规定。<strong>没有它,drain 可能把所有副本一次清光,服务瞬间挂掉。</strong></li>
+</ul>
+<h3 id="_11">🧪 动手<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
+<p><strong>第 1 步:先给 web 加一条 PDB</strong>(至少保留 2 个)</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | kubectl apply -f -</span>
+<span class="s">apiVersion: policy/v1</span>
+<span class="s">kind: PodDisruptionBudget</span>
+<span class="s">metadata:</span>
+<span class="s">  name: web-pdb</span>
+<span class="s">  namespace: lab</span>
+<span class="s">spec:</span>
+<span class="s">  minAvailable: 2</span>
+<span class="s">  selector:</span>
+<span class="s">    matchLabels:</span>
+<span class="s">      app: web</span>
+<span class="s">EOF</span>
+</code></pre></div>
+<p><strong>第 2 步:封锁一台 worker</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>cordon<span class="w"> </span>demo-worker
+kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w">            </span><span class="c1"># 注意 STATUS 变成 Ready,SchedulingDisabled</span>
+</code></pre></div>
+<p><strong>第 3 步:清场</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>drain<span class="w"> </span>demo-worker<span class="w"> </span>--ignore-daemonsets<span class="w"> </span>--delete-emptydir-data<span class="w"> </span>--force
+</code></pre></div>
+<p>三个参数在干嘛:</p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>大白话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--ignore-daemonsets</code></td>
+<td>忽略 DaemonSet 的 Pod(它们本来就该每台机器都有一份,赶不走)</td>
+</tr>
+<tr>
+<td><code>--delete-emptydir-data</code></td>
+<td>允许删除用了 emptyDir 的 Pod(临时数据会丢,所以默认要你确认)</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>允许删除"没有控制器管"的裸 Pod(删了就没了)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 4 步:观察服务</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-o<span class="w"> </span>wide<span class="w"> </span>-w
+</code></pre></div>
+<p><strong>你会看到什么</strong>:<code>demo-worker</code> 上的 Pod 被删掉,ReplicaSet 在别的节点补了新 Pod;<code>web</code> 始终有副本可用。</p>
+<p><strong>第 5 步:恢复</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>uncordon<span class="w"> </span>demo-worker
+</code></pre></div>
+<h3 id="_12">✅ 验收<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h3>
+<ul>
+<li>drain 期间 <code>web</code> 至少 2 个副本可用</li>
+<li>能说出 PDB 的作用:没有它会发生什么?</li>
+<li>能解释三个参数各自解决什么问题</li>
+</ul>
+<h3 id="_13">💭 想一想<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h3>
+<p>如果 PDB 写 <code>minAvailable: 3</code>,但总共只有 3 个副本,drain 会卡在哪?为什么?</p>
+<h3 id="_14">⚠️ 常见坑<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h3>
+<ul>
+<li>不加 <code>--ignore-daemonsets</code> 会报错"cannot delete DaemonSet-managed pods"</li>
+<li>裸 Pod(如 <code>hdd-pod</code>)没有控制器,<code>--force</code> 删掉后<strong>不会自动重建</strong></li>
+</ul>
+<hr />
+<h2 id="03-hpa">实验 03 ⭐ HPA:忙了自动加人,闲了自动减人<a class="headerlink" href="#03-hpa" title="Permanent link">&para;</a></h2>
+<h3 id="_15">🎯 为什么学<a class="headerlink" href="#_15" title="Permanent link">&para;</a></h3>
+<p>GPU 推理服务白天忙、半夜闲。真实运维不可能手动改副本数——<strong>自动扩缩容是基本要求</strong>。</p>
+<h3 id="_16">🧠 先懂几个词<a class="headerlink" href="#_16" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>HPA(Horizontal Pod Autoscaler)</strong>:看负载自动调副本数,像<strong>店长看排队人数自动加店员</strong>。</li>
+<li><strong>metrics-server</strong>:给 HPA 提供"现在 CPU 用了多少"的数据,像<strong>体温计</strong>。kind 默认没装。</li>
+<li><strong>百分比 50% 是相对谁?</strong> 相对 Pod 的 <strong>requests</strong>,不是相对整台机器。</li>
+</ul>
+<h3 id="_17">🧪 动手<a class="headerlink" href="#_17" title="Permanent link">&para;</a></h3>
+<p><strong>第 1 步:装 metrics-server</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+<span class="c1"># kind 的证书特殊,必须加这个参数,否则 metrics 拿不到数据</span>
+kubectl<span class="w"> </span>patch<span class="w"> </span>deployment<span class="w"> </span>metrics-server<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span>--type<span class="o">=</span>json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="o">=</span><span class="s1">'[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'</span>
+</code></pre></div>
+<p><strong>第 2 步:确认能看用量</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>top<span class="w"> </span>nodes
+kubectl<span class="w"> </span>top<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>lab
+</code></pre></div>
+<p><strong>你会看到什么</strong>:类似 <code>cpu: 50m</code>、<code>memory: 32Mi</code> 的实时用量。</p>
+<p><strong>第 3 步:给 hog 配 HPA</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>autoscale<span class="w"> </span>deployment<span class="w"> </span>hog<span class="w"> </span>--min<span class="o">=</span><span class="m">1</span><span class="w"> </span>--max<span class="o">=</span><span class="m">5</span><span class="w"> </span>--cpu-percent<span class="o">=</span><span class="m">50</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>hpa<span class="w"> </span>-w
+</code></pre></div>
+<p><strong>第 4 步:观察</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>hog<span class="w"> </span>-w
+</code></pre></div>
+<p>如果 hog 本身不烧 CPU,可以进容器手动压一下:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>deploy/hog<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'while true; do :; done'</span>
+</code></pre></div>
+<h3 id="_18">✅ 验收<a class="headerlink" href="#_18" title="Permanent link">&para;</a></h3>
+<ul>
+<li>负载升高时副本从 1 涨到更多;停止后几分钟回落</li>
+<li>能解释:HPA 的 50% 是"平均 CPU 用量 / requests"的百分比</li>
+<li>能说出为什么 Deployment 里必须写 <code>requests.cpu</code></li>
+</ul>
+<h3 id="_19">💭 想一想<a class="headerlink" href="#_19" title="Permanent link">&para;</a></h3>
+<p>新扩出来的 Pod 从"创建"到"能接流量"要经过哪些步骤?readinessProbe 在这里起什么作用?</p>
+<h3 id="_20">⚠️ 常见坑<a class="headerlink" href="#_20" title="Permanent link">&para;</a></h3>
+<ul>
+<li>没装 metrics-server 时,HPA 显示 <code>&lt;unknown&gt;/50%</code></li>
+<li>Deployment 没写 <code>requests.cpu</code> 时,HPA 无法计算百分比</li>
+</ul>
+<hr />
+<h2 id="04-fake-gpu-operator-gpu-gpu">实验 04 🔥🔥 fake-gpu-operator:没有 GPU,也能练 GPU 运维<a class="headerlink" href="#04-fake-gpu-operator-gpu-gpu" title="Permanent link">&para;</a></h2>
+<h3 id="_21">🎯 为什么学<a class="headerlink" href="#_21" title="Permanent link">&para;</a></h3>
+<p>这是<strong>面试最加分</strong>的实验。你没有 GPU 服务器,但可以用 NVIDIA 官方的模拟工具,在 kind 里"造出"一块 GPU,完整练一遍:<strong>GPU 资源怎么被识别、Pod 怎么申请、为什么不能超卖、监控看什么</strong>。</p>
+<h3 id="_22">🧠 先懂几个词<a class="headerlink" href="#_22" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Device Plugin(设备插件)</strong>:一个跑在节点上的小程序,向 k8s 报告"我这台机器有几块 GPU、现在剩几块"。就像<strong>插座旁边的牌子:可用工位 1 个</strong>。</li>
+<li><strong>扩展资源 <code>nvidia.com/gpu</code></strong>:k8s 里 GPU 不是用 CPU/内存那种方式表示的,而是一种"<strong>只能整块分配</strong>"的特殊资源。你可以要 1 块、2 块,<strong>不能要 0.5 块</strong>。</li>
+<li><strong>为什么不能超卖</strong>:CPU 可以 100 个 Pod 各用 10m 挤在一起;GPU 是实体卡,分了就是分了,不能两个人同时独占同一块。这就是为什么 GPU Pod 会 Pending。</li>
+<li><strong>DCGM</strong>:NVIDIA 的数据中心 GPU 监控工具,能给出利用率、显存、温度等指标。</li>
+</ul>
+<h3 id="_23">🧪 动手<a class="headerlink" href="#_23" title="Permanent link">&para;</a></h3>
+<p><strong>第 1 步:安装 fake-gpu-operator</strong></p>
+<blockquote>
+<p>仓库:https://github.com/NVIDIA/fake-gpu-operator
+安装方式以 README 为准(通常是 Helm 或 <code>kubectl apply</code> 一组清单,依赖 cert-manager 等)。
+目标:<strong>让 kind 的节点"长出" <code>nvidia.com/gpu</code> 资源,并带一个模拟的 DCGM exporter。</strong></p>
+</blockquote>
+<p><strong>第 2 步:确认节点"长出了 GPU"</strong></p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-o<span class="w"> </span>custom-columns<span class="o">=</span><span class="s1">'NAME:.metadata.name,GPU:.status.capacity.nvidia\.com/gpu'</span>
+kubectl<span class="w"> </span>describe<span class="w"> </span>node<span class="w"> </span>&lt;节点名&gt;<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>nvidia.com/gpu
+</code></pre></div>
+<p><strong>你会看到什么</strong>:某个节点的 capacity 里出现 <code>nvidia.com/gpu: 1</code>。</p>
+<p><strong>第 3 步:部署一个申请 GPU 的 Pod</strong></p>
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Pod</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-test</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">    </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">limits</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">nvidia.com/gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">      </span><span class="c1"># 注意:GPU 只能写在 limits 里,且必须是整数</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>gpu-test.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>gpu-test<span class="w"> </span>-o<span class="w"> </span>wide
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>gpu-test<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-15
+</code></pre></div>
+<p><strong>第 4 步:验证"不能超卖"</strong></p>
+<p>再建一个同样申请 1 块 GPU 的 Pod:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>run<span class="w"> </span>gpu-test-2<span class="w"> </span>--image<span class="o">=</span>gpu-demo:cpu<span class="w"> </span>--image-pull-policy<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--restart<span class="o">=</span>Never<span class="w"> </span>--limits<span class="o">=</span>nvidia.com/gpu<span class="o">=</span><span class="m">1</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>gpu-test-2
+</code></pre></div>
+<p><strong>你会看到什么</strong>:第二个 Pod <strong>Pending</strong>,事件里写着 <code>Insufficient nvidia.com/gpu</code>。</p>
+<p><strong>第 5 步(可选):接监控</strong></p>
+<p>装 Prometheus + Grafana(建议 kube-prometheus-stack,kind 上用精简配置),抓取 fake DCGM 的指标,做一张 GPU 利用率面板。</p>
+<h3 id="_24">✅ 验收<a class="headerlink" href="#_24" title="Permanent link">&para;</a></h3>
+<ul>
+<li>节点 capacity 里有 <code>nvidia.com/gpu</code></li>
+<li>第一个 GPU Pod 调度成功,第二个 Pending</li>
+<li>能解释:为什么 <code>nvidia.com/gpu: 0.5</code> 不合法</li>
+<li>能说出 DCGM 是干嘛的</li>
+</ul>
+<h3 id="_25">💭 想一想<a class="headerlink" href="#_25" title="Permanent link">&para;</a></h3>
+<ul>
+<li>如果一块卡想给多个团队用,有哪两种常见方案?(提示:MIG / time-slicing)</li>
+<li>GPU Pod Pending 时,排障第一步看什么?(回顾 <a href="../12-pod-state-waterfall/">12-pod-state-waterfall</a>)</li>
+</ul>
+<h3 id="_26">⚠️ 常见坑<a class="headerlink" href="#_26" title="Permanent link">&para;</a></h3>
+<ul>
+<li>fake-gpu-operator 依赖较多,装不上时<strong>先用"申请 nvidia.com/gpu 的 Pod 会 Pending"体会调度约束</strong>,不要卡在安装上</li>
+<li>GPU 写进 <code>requests</code> 也能生效,但惯例是写 <code>limits</code>(requests 会自动等于 limits)</li>
+</ul>
+<hr />
+<h2 id="05">实验 05 ⭐ 多租户:两个团队如何「有隔离地」共用一个集群<a class="headerlink" href="#05" title="Permanent link">&para;</a></h2>
+<h3 id="_27">🎯 为什么学<a class="headerlink" href="#_27" title="Permanent link">&para;</a></h3>
+<p>GPU 集群通常给多个团队<strong>共用同一套物理资源</strong>——这就是「多租户」。但注意:<strong>「共用」不等于「随意共用」</strong>——Kubernetes 默认<strong>不会</strong>隔离不同命名空间(网络互通、有权限的人能看到所有对象),隔离必须自己配置。你要会:<strong>分命名空间、限总量、控权限</strong>,否则一个团队能把资源吃光或看到别人的数据。</p>
+<h3 id="_28">🧠 先懂几个词<a class="headerlink" href="#_28" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Namespace</strong>:楼层。提供<strong>名字隔离</strong>(同名资源可并存)和<strong>配额/权限的边界</strong>;但<strong>默认不隔离网络</strong>,也不阻止有权限的人查看其它命名空间。</li>
+<li><strong>ResourceQuota</strong>:这一层的<strong>总预算</strong>(最多几个 Pod、总共多少 CPU/内存)。</li>
+<li><strong>LimitRange</strong>:<strong>单间标准</strong>(默认给多少、单容器最多多少)。</li>
+<li><strong>RBAC</strong>:门禁卡。<strong>Role/RoleBinding</strong> 管"这一层能干嘛",<strong>ClusterRole/ClusterRoleBinding</strong> 管"整栋楼能干嘛"。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>隔离项</th>
+<th>默认状态</th>
+<th>要什么来配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名字(同名资源不冲突)</td>
+<td>✅ 自动隔离</td>
+<td>无需额外配置</td>
+</tr>
+<tr>
+<td>权限(谁能看/改)</td>
+<td>❌ 不隔离(有权限就能看)</td>
+<td>RBAC</td>
+</tr>
+<tr>
+<td>网络(Pod 互通)</td>
+<td>❌ 默认全通</td>
+<td>NetworkPolicy</td>
+</tr>
+<tr>
+<td>资源总量</td>
+<td>❌ 无上限</td>
+<td>ResourceQuota / LimitRange</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_29">🧪 动手<a class="headerlink" href="#_29" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 两个团队各一层</span>
+kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>team-a
+kubectl<span class="w"> </span>create<span class="w"> </span>namespace<span class="w"> </span>team-b
+
+<span class="c1"># 2. 每层配额</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>team-a<span class="w"> </span>create<span class="w"> </span>quota<span class="w"> </span>q<span class="w"> </span>--hard<span class="o">=</span><span class="nv">pods</span><span class="o">=</span><span class="m">4</span>,requests.cpu<span class="o">=</span><span class="m">1</span>,requests.memory<span class="o">=</span>1Gi
+kubectl<span class="w"> </span>-n<span class="w"> </span>team-b<span class="w"> </span>create<span class="w"> </span>quota<span class="w"> </span>q<span class="w"> </span>--hard<span class="o">=</span><span class="nv">pods</span><span class="o">=</span><span class="m">4</span>,requests.cpu<span class="o">=</span><span class="m">1</span>,requests.memory<span class="o">=</span>1Gi
+
+<span class="c1"># 3. team-a 的服务账号:只能编辑自己这层</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>team-a<span class="w"> </span>create<span class="w"> </span>serviceaccount<span class="w"> </span>dev
+kubectl<span class="w"> </span>-n<span class="w"> </span>team-a<span class="w"> </span>create<span class="w"> </span>rolebinding<span class="w"> </span>dev-a<span class="w"> </span>--clusterrole<span class="o">=</span>edit<span class="w"> </span>--serviceaccount<span class="o">=</span>team-a:dev
+
+<span class="c1"># 4. 验证:用 team-a 的身份去看 team-b(应该被拒)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>team-b<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>--as<span class="o">=</span>system:serviceaccount:team-a:dev
+</code></pre></div>
+<p><strong>你会看到什么</strong>:最后一条报 <code>Forbidden</code> —— 这就是隔离生效。</p>
+<h3 id="_30">✅ 验收<a class="headerlink" href="#_30" title="Permanent link">&para;</a></h3>
+<ul>
+<li>超配额建 Pod 被拒(<code>exceeded quota</code>)</li>
+<li>跨命名空间操作被拒</li>
+<li>能说出 RoleBinding 和 ClusterRoleBinding 的区别</li>
+<li>能说明:<strong>命名空间默认不隔离网络和权限</strong>——「共用」≠「随意共用」,隔离要显式配置(RBAC/Quota/NetworkPolicy)</li>
+</ul>
+<h3 id="_31">💭 想一想<a class="headerlink" href="#_31" title="Permanent link">&para;</a></h3>
+<p>两个团队都想用同一块 GPU,靠 namespace 能隔离吗?还需要什么?(提示:GPU 是节点资源,不是命名空间资源)</p>
+<hr />
+<h2 id="06-ingress-networkpolicy">实验 06 ⭐ Ingress + NetworkPolicy:让外面进得来,让不该进的进不来<a class="headerlink" href="#06-ingress-networkpolicy" title="Permanent link">&para;</a></h2>
+<h3 id="_32">🎯 为什么学<a class="headerlink" href="#_32" title="Permanent link">&para;</a></h3>
+<p>Service 只能在集群内部访问。要让外部访问,需要 <strong>Ingress</strong>(七层入口);要限制谁能访问谁,需要 <strong>NetworkPolicy</strong>(防火墙)。</p>
+<h3 id="_33">🧠 先懂几个词<a class="headerlink" href="#_33" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Service</strong>:部门总机,集群内固定入口。</li>
+<li><strong>Ingress</strong>:大楼前台,按<strong>域名/路径</strong>把外部请求分给不同 Service。</li>
+<li><strong>NetworkPolicy</strong>:保安名单,规定"哪些 Pod 能访问哪些 Pod"。<strong>注意:kind 默认的网络插件不支持它,要换 Calico。</strong></li>
+</ul>
+<h3 id="ingress">🧪 动手(Ingress)<a class="headerlink" href="#ingress" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># kind 专用 ingress-nginx</span>
+kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>ingress-nginx<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-w<span class="w">     </span><span class="c1"># 等 Running</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">networking.k8s.io/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ingress</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">ingressClassName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nginx</span>
+<span class="w">  </span><span class="nt">rules</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web.local</span>
+<span class="w">    </span><span class="nt">http</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">paths</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/</span>
+<span class="w">        </span><span class="nt">pathType</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Prefix</span>
+<span class="w">        </span><span class="nt">backend</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">service</span><span class="p">:</span>
+<span class="w">            </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
+<span class="w">            </span><span class="nt">port</span><span class="p">:</span>
+<span class="w">              </span><span class="nt">number</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Host: web.local"</span><span class="w"> </span>http://localhost
+</code></pre></div>
+<p><strong>你会看到什么</strong>:返回你 web 应用的响应——虽然你没开 NodePort,靠的是 Ingress 把 80 端口接进来。</p>
+<h3 id="networkpolicy-cni">进阶(NetworkPolicy,需换 CNI)<a class="headerlink" href="#networkpolicy-cni" title="Permanent link">&para;</a></h3>
+<p>重建 kind 时禁默认网络:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Cluster</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">kind.x-k8s.io/v1alpha4</span>
+<span class="nt">networking</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">disableDefaultCNI</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">nodes</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">control-plane</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worker</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">worker</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>https://raw.githubusercontent.com/projectcalico/calico/v3.28.0/manifests/calico.yaml
+</code></pre></div>
+<p>然后写一条"只允许 app=client 访问 web"的策略,用两个 Pod 互 curl 验证。</p>
+<h3 id="_34">✅ 验收<a class="headerlink" href="#_34" title="Permanent link">&para;</a></h3>
+<ul>
+<li>浏览器/curl 能按 <code>web.local</code> 访问</li>
+<li>违反 NetworkPolicy 的访问被拒绝</li>
+<li>能说出 Ingress 和 Service 的分工</li>
+</ul>
+<h3 id="_35">💭 想一想<a class="headerlink" href="#_35" title="Permanent link">&para;</a></h3>
+<p>没有 Ingress 时,外部流量怎么进来?(回顾 NodePort / port-forward 的局限)</p>
+<hr />
+<h2 id="07-statefulset-pvc">实验 07 ⭐ StatefulSet + PVC:数据要"人走房还在"<a class="headerlink" href="#07-statefulset-pvc" title="Permanent link">&para;</a></h2>
+<h3 id="_36">🎯 为什么学<a class="headerlink" href="#_36" title="Permanent link">&para;</a></h3>
+<p>模型文件、缓存、训练数据都很大,不能每次 Pod 重建就丢。你需要<strong>持久存储(PVC)</strong>和<strong>有身份的工作负载(StatefulSet)</strong>。</p>
+<h3 id="_37">🧠 先懂几个词<a class="headerlink" href="#_37" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>emptyDir</strong>:Pod 期间的临时柜子,<strong>Pod 删了就清空</strong>。</li>
+<li><strong>PVC</strong>:向集群申请一块"长期仓库",Pod 重建后还能挂回来。</li>
+<li><strong>StatefulSet</strong>:给 Pod 编号(0、1、2…),每个编号有自己的 PVC。适合数据库、缓存、模型目录。</li>
+</ul>
+<h3 id="_38">🧪 动手<a class="headerlink" href="#_38" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Service</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">clusterIP</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span><span class="w">          </span><span class="c1"># 无头服务,给 StatefulSet 做身份</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">  </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span>
+<span class="nn">---</span>
+<span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+<span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">StatefulSet</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lab</span>
+<span class="nt">spec</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">serviceName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cache</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">app</span>
+<span class="w">        </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu-demo:cpu</span>
+<span class="w">        </span><span class="nt">imagePullPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Never</span>
+<span class="w">        </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"sh"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"-c"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"while</span><span class="nv"> </span><span class="s">true;</span><span class="nv"> </span><span class="s">do</span><span class="nv"> </span><span class="s">date</span><span class="nv"> </span><span class="s">&gt;&gt;</span><span class="nv"> </span><span class="s">/data/log.txt;</span><span class="nv"> </span><span class="s">sleep</span><span class="nv"> </span><span class="s">5;</span><span class="nv"> </span><span class="s">done"</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">volumeMounts</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data</span>
+<span class="w">          </span><span class="nt">mountPath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data</span>
+<span class="w">  </span><span class="nt">volumeClaimTemplates</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">metadata</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data</span>
+<span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">accessModes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"ReadWriteOnce"</span><span class="p p-Indicator">]</span>
+<span class="w">      </span><span class="nt">storageClassName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">standard</span><span class="w">       </span><span class="c1"># kind 自带 local-path</span>
+<span class="w">      </span><span class="nt">resources</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">requests</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">storage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1Gi</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span>cache.yaml
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods,pvc
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cache-0<span class="w"> </span>--<span class="w"> </span>tail<span class="w"> </span>-3<span class="w"> </span>/data/log.txt
+
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>delete<span class="w"> </span>pod<span class="w"> </span>cache-0<span class="w">          </span><span class="c1"># 模拟故障重建</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>cache-0<span class="w"> </span>--<span class="w"> </span>tail<span class="w"> </span>-3<span class="w"> </span>/data/log.txt<span class="w">   </span><span class="c1"># 数据还在!</span>
+</code></pre></div>
+<h3 id="_39">✅ 验收<a class="headerlink" href="#_39" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Pod 重建后 <code>/data</code> 里的历史内容还在</li>
+<li>能说出 emptyDir 和 PVC 的生命周期差异</li>
+<li>能解释为什么 StatefulSet 的 Pod 名字是 <code>cache-0</code> 这种固定编号</li>
+</ul>
+<h3 id="_40">💭 想一想<a class="headerlink" href="#_40" title="Permanent link">&para;</a></h3>
+<p>如果用 Deployment + emptyDir 存模型权重,滚动更新时会发生什么?</p>
+<hr />
+<h2 id="08-etcd">实验 08 ⭐ etcd 备份:集群的"总账本"要会备份<a class="headerlink" href="#08-etcd" title="Permanent link">&para;</a></h2>
+<h3 id="_41">🎯 为什么学<a class="headerlink" href="#_41" title="Permanent link">&para;</a></h3>
+<p>etcd 存着整个集群的所有配置。<strong>etcd 坏了或误删了对象,没有备份就得重建整个集群。</strong> 这是运维的底线技能。</p>
+<h3 id="_42">🧠 先懂几个词<a class="headerlink" href="#_42" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>etcd</strong>:k8s 的"总账本",所有对象都存在这里。</li>
+<li><strong>snapshot</strong>:给账本拍一张快照。</li>
+<li><strong>恢复</strong>:用快照把账本恢复到某个时间点。</li>
+</ul>
+<h3 id="kind">🧪 动手(kind 单控制面)<a class="headerlink" href="#kind" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 1. 在 etcd 容器里拍快照(kind 的 etcd 是静态 Pod)</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>etcd-demo-control-plane<span class="w"> </span>--<span class="w"> </span>etcdctl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--endpoints<span class="o">=</span>https://127.0.0.1:2379<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cacert<span class="o">=</span>/etc/kubernetes/pki/etcd/ca.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="o">=</span>/etc/kubernetes/pki/etcd/server.crt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--key<span class="o">=</span>/etc/kubernetes/pki/etcd/server.key<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>snapshot<span class="w"> </span>save<span class="w"> </span>/var/lib/etcd/snapshot.db
+
+<span class="c1"># 2. 从 kind 节点容器把文件拷到 Mac/VM</span>
+docker<span class="w"> </span>cp<span class="w"> </span>demo-control-plane:/var/lib/etcd/snapshot.db<span class="w"> </span>./snapshot-<span class="k">$(</span>date<span class="w"> </span>+%F<span class="k">)</span>.db
+
+<span class="c1"># 3. 校验快照</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>etcd-demo-control-plane<span class="w"> </span>--<span class="w"> </span>etcdctl<span class="w"> </span>snapshot<span class="w"> </span>status<span class="w"> </span>/var/lib/etcd/snapshot.db<span class="w"> </span>-w<span class="w"> </span>table
+</code></pre></div>
+<p><strong>你会看到什么</strong>:快照文件生成,status 里能看到 key 数量、大小。</p>
+<h3 id="_43">✅ 验收<a class="headerlink" href="#_43" title="Permanent link">&para;</a></h3>
+<ul>
+<li>能产出并校验快照</li>
+<li>能回答:备份多久做一次?存哪里?怎么演练恢复?</li>
+<li>能说出:etcd 挂了,API Server 会怎样?</li>
+</ul>
+<h3 id="_44">💭 想一想<a class="headerlink" href="#_44" title="Permanent link">&para;</a></h3>
+<p>为什么生产环境控制面要 3 台(奇数)?etcd 的"多数派"是什么意思?</p>
+<hr />
+<h2 id="09">实验 09 🔥 故障演练日:把知识变成"肌肉记忆"<a class="headerlink" href="#09" title="Permanent link">&para;</a></h2>
+<h3 id="_45">🎯 为什么学<a class="headerlink" href="#_45" title="Permanent link">&para;</a></h3>
+<p>面试问:"Pod Pending 你怎么查?" 背概念容易,<strong>真动手排过才说得清</strong>。这一天专门"制造故障 → 定位 → 修复"。</p>
+<h3 id="_46">🧠 排障心法(先复习)<a class="headerlink" href="#_46" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>状态机是单向瀑布:<strong>调度 → 拉镜像 → 启动 → 探针 → 流量</strong>。
+上层没过,下层的一切都不会执行。详见 <a href="../12-pod-state-waterfall/">12-pod-state-waterfall</a>。</p>
+</blockquote>
+<h3 id="_47">🧪 七个故障(每个都记:现象→状态→事件→根因→修法)<a class="headerlink" href="#_47" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>故障</th>
+<th>制造方法</th>
+<th>你应该看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>节点失联</td>
+<td><code>docker pause demo-worker</code>(做完 <code>docker unpause</code>)</td>
+<td>节点 NotReady,Pod 被重新调度</td>
+</tr>
+<tr>
+<td>2</td>
+<td>内存超限 OOM</td>
+<td>见下方命令</td>
+<td><code>OOMKilled</code>,退出码 137</td>
+</tr>
+<tr>
+<td>3</td>
+<td>镜像拉不到</td>
+<td>镜像名改 <code>gpu-demo:not-exist</code></td>
+<td><code>ImagePullBackOff</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>探针风暴</td>
+<td>liveness 路径改错</td>
+<td>RESTARTS 上涨,<code>Unhealthy</code> 事件</td>
+</tr>
+<tr>
+<td>5</td>
+<td>服务不通</td>
+<td>Service selector 改错</td>
+<td><code>get endpoints</code> 为空</td>
+</tr>
+<tr>
+<td>6</td>
+<td>调度失败</td>
+<td>requests.cpu 调成 100</td>
+<td><code>FailedScheduling: Insufficient cpu</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>配额拒绝</td>
+<td>超 ResourceQuota 建 Pod</td>
+<td><code>exceeded quota</code></td>
+</tr>
+</tbody>
+</table>
+<p>OOM 实验命令:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>run<span class="w"> </span>oom-demo<span class="w"> </span>--image<span class="o">=</span>gpu-demo:cpu<span class="w"> </span>--image-pull-policy<span class="o">=</span>Never<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--restart<span class="o">=</span>Never<span class="w"> </span>--limits<span class="o">=</span><span class="nv">memory</span><span class="o">=</span>64Mi<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import time; a=bytearray(100*1024*1024); time.sleep(600)"</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>describe<span class="w"> </span>pod<span class="w"> </span>oom-demo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A3<span class="w"> </span><span class="s2">"Last State"</span>
+</code></pre></div>
+<h3 id="_48">✅ 验收<a class="headerlink" href="#_48" title="Permanent link">&para;</a></h3>
+<ul>
+<li>每个故障 10 分钟内定位</li>
+<li>能完整说出定位路径:<code>get pods</code> → <code>describe pod</code> 看 Events → <code>logs</code></li>
+<li>产出一篇 runbook(建议新建 <code>14-runbook-gpu-lab.md</code>)</li>
+</ul>
+<h3 id="_49">⚠️ 注意<a class="headerlink" href="#_49" title="Permanent link">&para;</a></h3>
+<p><code>docker pause</code> 会让节点假死,<strong>实验完一定要 <code>docker unpause</code></strong>,否则 Pod 会一直被驱逐/重建。</p>
+<hr />
+<h2 id="10">实验 10 ⭐ 金丝雀 / 蓝绿发布:新版本先让一小部分人试<a class="headerlink" href="#10" title="Permanent link">&para;</a></h2>
+<h3 id="_50">🎯 为什么学<a class="headerlink" href="#_50" title="Permanent link">&para;</a></h3>
+<p>GPU 推理服务升级不能"一刀切"——新模型可能有问题。要会<strong>先放少量流量 → 观察 → 扩大或回滚</strong>。</p>
+<h3 id="_51">🧠 先懂几个词<a class="headerlink" href="#_51" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>滚动更新</strong>:逐个替换旧 Pod(k8s 默认)。</li>
+<li><strong>金丝雀发布</strong>:新旧版本同时在线,只让<strong>一小部分流量</strong>进新版本,像<strong>先让一桌客人试新菜</strong>。</li>
+<li><strong>蓝绿发布</strong>:两套完整环境,Service 一键切流量。</li>
+<li><strong>回滚</strong>:<code>kubectl rollout undo</code>。</li>
+</ul>
+<h3 id="_52">🧪 动手(金丝雀)<a class="headerlink" href="#_52" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># 旧版本 2 副本</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>scale<span class="w"> </span>deployment<span class="w"> </span>web<span class="w"> </span>--replicas<span class="o">=</span><span class="m">2</span>
+
+<span class="c1"># 新版本 1 副本,但用不同的 app 标签会切走流量——</span>
+<span class="c1"># 正确做法:让两个 Deployment 的 Pod 都带 app=web,</span>
+<span class="c1"># 由 Service 同时选中,流量约 1/3 进新版本</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>create<span class="w"> </span>deployment<span class="w"> </span>web-canary<span class="w"> </span>--image<span class="o">=</span>gpu-demo:cpu<span class="w"> </span>--replicas<span class="o">=</span><span class="m">1</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>patch<span class="w"> </span>deployment<span class="w"> </span>web-canary<span class="w"> </span>-p<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s1">'{"spec":{"template":{"metadata":{"labels":{"app":"web"}}}}}'</span>
+</code></pre></div>
+<p>观察:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>web<span class="w"> </span>-o<span class="w"> </span>wide
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>deployment/web-canary
+</code></pre></div>
+<p>回滚演练:</p>
+<div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span><span class="nb">history</span><span class="w"> </span>deployment/web
+kubectl<span class="w"> </span>-n<span class="w"> </span>lab<span class="w"> </span>rollout<span class="w"> </span>undo<span class="w"> </span>deployment/web
+</code></pre></div>
+<h3 id="_53">✅ 验收<a class="headerlink" href="#_53" title="Permanent link">&para;</a></h3>
+<ul>
+<li>能演示"发布 → 观察 → 回滚"</li>
+<li>能说出 <code>maxSurge</code> / <code>maxUnavailable</code> 对发布速度和可用性的影响</li>
+</ul>
+<h3 id="_54">💭 想一想<a class="headerlink" href="#_54" title="Permanent link">&para;</a></h3>
+<p>金丝雀的流量比例怎么精确控制?(提示:Ingress 权重 / 服务网格)</p>
+<hr />
+<h2 id="11-aks-gpu-azure">实验 11 ⏳ AKS GPU 节点池(需要 Azure 账号)<a class="headerlink" href="#11-aks-gpu-azure" title="Permanent link">&para;</a></h2>
+<h3 id="_55">🎯 为什么学<a class="headerlink" href="#_55" title="Permanent link">&para;</a></h3>
+<p>前面都是模拟。真实 GPU 集群在云上,这一步让你接触<strong>真正的 NVIDIA 驱动、Device Plugin、GPU Operator</strong>。</p>
+<h3 id="_56">计划<a class="headerlink" href="#_56" title="Permanent link">&para;</a></h3>
+<ol>
+<li>创建 AKS,加 GPU 节点池 <code>Standard_NC4as_T4_v3</code>(约 $0.5/小时,<strong>用完立刻删</strong>)</li>
+<li>安装 NVIDIA Device Plugin 或 GPU Operator</li>
+<li>跑一个真实 CUDA 推理 Pod,<code>nvidia-smi</code> 验证</li>
+<li>DCGM Exporter + Prometheus + Grafana</li>
+<li>配置节点池自动扩缩容</li>
+</ol>
+<h3 id="_57">✅ 验收<a class="headerlink" href="#_57" title="Permanent link">&para;</a></h3>
+<ul>
+<li>真实 GPU Pod 跑起来,<code>nvidia-smi</code> 能看到卡</li>
+<li>监控面板有 GPU 指标</li>
+<li>能估算成本并完整清理资源(避免账单)</li>
+</ul>
+<hr />
+<h2 id="4">4 周节奏(按你的时间可拉长)<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>周</th>
+<th>实验</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第 1 周</td>
+<td>00、01、02</td>
+<td>3 节点集群 + 一次 drain 演练记录</td>
+</tr>
+<tr>
+<td>第 2 周</td>
+<td>04、03</td>
+<td>fake GPU 截图 + HPA 扩缩容截图</td>
+</tr>
+<tr>
+<td>第 3 周</td>
+<td>05、06、07</td>
+<td>多租户/Ingress/PVC 实验记录</td>
+</tr>
+<tr>
+<td>第 4 周</td>
+<td>08、09、10</td>
+<td>etcd 备份 + runbook + 发布演练</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_58">实验记录模板(复制到新笔记)<a class="headerlink" href="#_58" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="gu">## 实验 NN:标题</span>
+<span class="k">-</span><span class="w"> </span>日期:
+<span class="k">-</span><span class="w"> </span>目标(对应岗位能力):
+<span class="k">-</span><span class="w"> </span>环境:kind demo / 命名空间 lab
+<span class="k">-</span><span class="w"> </span>我理解的概念(用自己的话):
+<span class="k">-</span><span class="w"> </span>步骤:
+<span class="w">  </span><span class="k">1.</span> ...
+<span class="k">-</span><span class="w"> </span>验收命令与输出:
+<span class="sb">  ```</span>
+<span class="sb">  ...</span>
+<span class="sb">  ```</span>
+<span class="k">-</span><span class="w"> </span>踩坑与根因:
+<span class="k">-</span><span class="w"> </span>结论(一句话):
+<span class="k">-</span><span class="w"> </span>关联笔记:`...`
+</code></pre></div>
+<h2 id="_59">面试作品集建议<a class="headerlink" href="#_59" title="Permanent link">&para;</a></h2>
+<p>把下面四件事做成"能讲的故事":</p>
+<ol>
+<li><strong>fake GPU 集群</strong>:节点如何"长出" GPU、Pod 如何申请、为什么不能超卖</li>
+<li><strong>节点维护</strong>:cordon/drain/PDB 如何保证发布不中断</li>
+<li><strong>故障 runbook</strong>:7 类故障的定位路径(引用 <a href="../12-pod-state-waterfall/">12-pod-state-waterfall</a>)</li>
+<li><strong>监控面板</strong>:GPU 利用率/显存/温度,以及告警规则</li>
+</ol>
+<hr />
+<p>相关:<a href="../11-k8s-ops-skill-map/">11-k8s-ops-skill-map</a> 能力地图 · <a href="../10-k8s-practice-labs/">10-k8s-practice-labs</a> 基础练习册 · <a href="../12-pod-state-waterfall/">12-pod-state-waterfall</a> 分层排障 · <a href="../08-k8s-yaml-scheduling/">08-k8s-yaml-scheduling</a> 调度 · <a href="../06-k8s-yaml-storage/">06-k8s-yaml-storage</a> 存储 · <a href="../01-k8s-yaml-hub/">01-k8s-yaml-hub</a> YAML 总览</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.top", "navigation.sections", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
